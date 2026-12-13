@@ -14,8 +14,17 @@ jobs:
       - name: Install dependencies
         run: |
           sudo apt-get update
-          sudo apt-get install -y build-essential cmake freeglut3-dev libglu1-mesa-dev libgl1-mesa-dev
-      - name: Configure
+          sudo apt-get install -y build-essential cmake freeglut3-dev libglu1-mesa-dev libgl1-mesa-dev libglfw3-dev
+      - name: Configure Root App
         run: cmake -S . -B build -DCMAKE_BUILD_TYPE=Release
-      - name: Build
+      - name: Build Root App
         run: cmake --build build --parallel 2
+      - name: Configure Modern Landscape (GLFW)
+        run: cmake -S modern_landscape -B modern_landscape/build -DCMAKE_BUILD_TYPE=Release
+      - name: Build Modern Landscape (GLFW)
+        run: cmake --build modern_landscape/build --parallel 2
+      - name: Build Modern Landscape (FreeGLUT Fallback)
+        run: |
+          g++ -std=c++17 -Wall -Wextra -Wpedantic -O2 -DUSE_GLUT \
+            -Imodern_landscape/include modern_landscape/src/main.cpp modern_landscape/src/glad.c \
+            -lglut -lGL -ldl -lpthread -o /tmp/modern_landscape_glut

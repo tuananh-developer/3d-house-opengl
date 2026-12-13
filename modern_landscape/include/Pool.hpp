@@ -73,11 +73,11 @@ public:
                     vertices.push_back({p[faces[f][i]], norms[f], col});
                 }
                 indices.push_back(base + 0);
+                indices.push_back(base + 2);
                 indices.push_back(base + 1);
-                indices.push_back(base + 2);
                 indices.push_back(base + 0);
-                indices.push_back(base + 2);
                 indices.push_back(base + 3);
+                indices.push_back(base + 2);
             }
         };
 

@@ -136,8 +136,13 @@ public:
         if (Mode == CameraMode::FIRST_PERSON) {
             Mode = CameraMode::ORBIT;
         } else {
+            // Cache orbit eye position while Mode is still ORBIT
+            glm::vec3 orbitEye = GetEyePosition();
             Mode = CameraMode::FIRST_PERSON;
-            Position = GetEyePosition();
+            Position = orbitEye;
+            glm::vec3 dir = glm::normalize(OrbitTarget - Position);
+            Pitch = glm::degrees(std::asin(std::clamp(dir.y, -0.99f, 0.99f)));
+            Yaw   = glm::degrees(std::atan2(dir.z, dir.x));
             updateCameraVectors();
         }
     }

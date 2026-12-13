@@ -1,4 +1,5 @@
 /build/
+modern_landscape/build/
 cmake-build-*/
 CMakeFiles/
 CMakeCache.txt
@@ -11,6 +12,10 @@ compile_commands.json
 *.dylib
 *.exe
 *.out
+3d-house-opengl
+modern_app
+modern_landscape/modern_landscape
+modern_landscape/modern_landscape_test
 .vscode/
 .idea/
 .DS_Store

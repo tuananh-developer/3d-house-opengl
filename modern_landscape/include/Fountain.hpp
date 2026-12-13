@@ -76,8 +76,8 @@ public:
             for (int f = 0; f < 6; ++f) {
                 unsigned int base = static_cast<unsigned int>(vertices.size());
                 for (int i = 0; i < 4; ++i) vertices.push_back({p[faces[f][i]], norms[f], col});
-                indices.push_back(base + 0); indices.push_back(base + 1); indices.push_back(base + 2);
-                indices.push_back(base + 0); indices.push_back(base + 2); indices.push_back(base + 3);
+                indices.push_back(base + 0); indices.push_back(base + 2); indices.push_back(base + 1);
+                indices.push_back(base + 0); indices.push_back(base + 3); indices.push_back(base + 2);
             }
         };
 
@@ -339,8 +339,8 @@ public:
                 vertices.push_back({p2 + side, {0, 1, 0}, waterSprayCol});
                 vertices.push_back({p2 - side, {0, 1, 0}, waterSprayCol});
 
-                indices.push_back(base + 0); indices.push_back(base + 1); indices.push_back(base + 2);
-                indices.push_back(base + 0); indices.push_back(base + 2); indices.push_back(base + 3);
+                indices.push_back(base + 0); indices.push_back(base + 2); indices.push_back(base + 1);
+                indices.push_back(base + 0); indices.push_back(base + 3); indices.push_back(base + 2);
             }
 
             // Màn tia nước nhỏ từ Đĩa tầng 3 (R=0.68m) đổ vào Đĩa tầng 2 (R=1.15m)
@@ -365,8 +365,8 @@ public:
                 vertices.push_back({p2 + side, {0, 1, 0}, waterSprayCol});
                 vertices.push_back({p2 - side, {0, 1, 0}, waterSprayCol});
 
-                indices.push_back(base + 0); indices.push_back(base + 1); indices.push_back(base + 2);
-                indices.push_back(base + 0); indices.push_back(base + 2); indices.push_back(base + 3);
+                indices.push_back(base + 0); indices.push_back(base + 2); indices.push_back(base + 1);
+                indices.push_back(base + 0); indices.push_back(base + 3); indices.push_back(base + 2);
             }
         }
 

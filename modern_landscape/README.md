@@ -20,13 +20,19 @@ sudo apt install -y build-essential libglfw3-dev libglm-dev
 
 ---
 
-## 2. Lệnh biên dịch bằng `g++` trên Ubuntu Linux
+## 2. Lệnh biên dịch trên Ubuntu Linux
 
-### Cách 1: Sử dụng `make` (Khuyên dùng)
+### Cách 1: Sử dụng CMake (Khuyên dùng - đồng bộ với CI và `build_modern.sh`)
 ```bash
 cd modern_landscape
-make
-./modern_landscape
+cmake -S . -B build -DCMAKE_BUILD_TYPE=Release
+cmake --build build --parallel
+./build/modern_landscape
+```
+Hoặc chạy script tự động từ thư mục gốc repository:
+```bash
+./build_modern.sh
+./modern_app
 ```
 
 ### Cách 2: Lệnh `g++` trực tiếp với GLFW (Modern Standard)
