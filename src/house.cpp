@@ -48,6 +48,9 @@ constexpr Color kLimestone{0.745F, 0.706F, 0.639F};
 constexpr Color kFloorStone{0.57F, 0.52F, 0.44F};
 constexpr Color kFloorWood{0.702F, 0.545F, 0.38F};
 constexpr Color kFloorWalnut{0.40F, 0.26F, 0.17F};
+constexpr Color kRoof{0.245F, 0.255F, 0.255F};
+constexpr Color kRoofUnderside{0.16F, 0.17F, 0.17F};
+constexpr Color kChimneyStone{0.57F, 0.53F, 0.47F};
 
 bool cutawayEnabled = false;
 
@@ -235,7 +238,10 @@ void drawWindowPane(float x, float y, float width, float height, float z,
     glDepthMask(GL_FALSE);
     applyMaterial(kGlass, kGlass, Color{0.72F, 0.76F, 0.78F}, 88.0F,
                   Color{0.0F, 0.0F, 0.0F}, 0.20F);
-    const float paneZ = z + facing * 0.16F;
+    // Frame center is z + facing*0.08 (depth 0.10) and mullions are at
+    // z + facing*0.13 (depth 0.035). At 0.06 the pane sits behind their inner
+    // faces while remaining inside the frame depth on either facade.
+    const float paneZ = z + facing * 0.06F;
     glBegin(GL_QUADS);
     glNormal3f(0.0F, 0.0F, facing);
     glVertex3f(x - width * 0.5F, y - height * 0.5F, paneZ);
@@ -273,28 +279,130 @@ void pergolaBeam(float x0, float y0, float z0, float x1, float y1, float z1,
     glPopMatrix();
 }
 
-void rooftopPergola() {
-    const float radiusX = 3.52F;
-    const float radiusY = 0.68F;
-    const float baseY = 8.95F;
-    // Four curved steel hoops run front to back as a real spatial canopy.
-    for (int frame = 0; frame < 4; ++frame) {
-        const float z = -2.55F + static_cast<float>(frame) * 1.48F;
-        for (int i = 0; i < 20; ++i) {
-            const float a0 = kPi * static_cast<float>(i) / 20.0F;
-            const float a1 = kPi * static_cast<float>(i + 1) / 20.0F;
-            pergolaBeam(radiusX * std::cos(a0), baseY + radiusY * std::sin(a0), z,
-                        radiusX * std::cos(a1), baseY + radiusY * std::sin(a1), z,
-                        0.085F, kCharcoal);
-        }
+void roofQuad(const float (&vertices)[4][3], Color normal) {
+    glBegin(GL_QUADS);
+    glNormal3f(normal.r, normal.g, normal.b);
+    for (const auto& vertex : vertices) {
+        glVertex3f(vertex[0], vertex[1], vertex[2]);
     }
-    // Cross ties follow the arch profile and bind the hoops together.
-    for (int i = 0; i <= 8; ++i) {
-        const float a = kPi * static_cast<float>(i) / 8.0F;
-        const float x = radiusX * std::cos(a);
-        const float y = baseY + radiusY * std::sin(a);
-        pergolaBeam(x, y, -2.55F, x, y, 1.89F, 0.06F, kCharcoal);
-    }
+    glEnd();
+}
+
+void drawGableRoof() {
+    constexpr float xLeft = -3.45F;
+    constexpr float xRidge = 0.56F;
+    constexpr float xRight = 4.55F;
+    constexpr float yEave = 8.96F;
+    constexpr float yRidge = 10.18F;
+    constexpr float roofThickness = 0.22F;
+    constexpr float zFront = -2.82F;
+    constexpr float zBack = 3.72F;
+    constexpr float gableLeft = -3.09F;
+    constexpr float gableRight = 4.21F;
+    constexpr float gableFront = -2.32F;
+    constexpr float gableBack = 3.28F;
+
+    const float leftSlope = (yRidge - yEave) / (xRidge - xLeft);
+    const float rightSlope = (yRidge - yEave) / (xRight - xRidge);
+    const float leftNormalLength = std::sqrt(1.0F + leftSlope * leftSlope);
+    const float rightNormalLength = std::sqrt(1.0F + rightSlope * rightSlope);
+    const Color leftNormal{-leftSlope / leftNormalLength,
+                           1.0F / leftNormalLength, 0.0F};
+    const Color rightNormal{rightSlope / rightNormalLength,
+                            1.0F / rightNormalLength, 0.0F};
+    const float leftTop[4][3] = {
+        {xLeft, yEave, zFront}, {xLeft, yEave, zBack},
+        {xRidge, yRidge, zBack}, {xRidge, yRidge, zFront}};
+    const float rightTop[4][3] = {
+        {xRidge, yRidge, zFront}, {xRidge, yRidge, zBack},
+        {xRight, yEave, zBack}, {xRight, yEave, zFront}};
+    const float leftBottom[4][3] = {
+        {xLeft, yEave - roofThickness, zFront},
+        {xRidge, yRidge - roofThickness, zFront},
+        {xRidge, yRidge - roofThickness, zBack},
+        {xLeft, yEave - roofThickness, zBack}};
+    const float rightBottom[4][3] = {
+        {xRidge, yRidge - roofThickness, zFront},
+        {xRight, yEave - roofThickness, zFront},
+        {xRight, yEave - roofThickness, zBack},
+        {xRidge, yRidge - roofThickness, zBack}};
+
+    applyMaterial(Color{kRoof.r * 0.62F, kRoof.g * 0.62F, kRoof.b * 0.62F},
+                  kRoof, Color{0.20F, 0.20F, 0.19F}, 28.0F);
+    roofQuad(leftTop, leftNormal);
+    roofQuad(rightTop, rightNormal);
+    applyMaterial(Color{kRoofUnderside.r * 0.62F, kRoofUnderside.g * 0.62F,
+                        kRoofUnderside.b * 0.62F},
+                  kRoofUnderside, Color{0.08F, 0.08F, 0.08F}, 10.0F);
+    roofQuad(leftBottom, Color{leftSlope / leftNormalLength,
+                              -1.0F / leftNormalLength, 0.0F});
+    roofQuad(rightBottom, Color{-rightSlope / rightNormalLength,
+                               -1.0F / rightNormalLength, 0.0F});
+
+    // Fascia closes the front and rear edges and gives both roof planes depth.
+    const float frontLeft[4][3] = {
+        {xLeft, yEave, zFront}, {xRidge, yRidge, zFront},
+        {xRidge, yRidge - roofThickness, zFront},
+        {xLeft, yEave - roofThickness, zFront}};
+    const float frontRight[4][3] = {
+        {xRidge, yRidge, zFront}, {xRight, yEave, zFront},
+        {xRight, yEave - roofThickness, zFront},
+        {xRidge, yRidge - roofThickness, zFront}};
+    const float backLeft[4][3] = {
+        {xLeft, yEave, zBack}, {xLeft, yEave - roofThickness, zBack},
+        {xRidge, yRidge - roofThickness, zBack}, {xRidge, yRidge, zBack}};
+    const float backRight[4][3] = {
+        {xRidge, yRidge, zBack}, {xRidge, yRidge - roofThickness, zBack},
+        {xRight, yEave - roofThickness, zBack}, {xRight, yEave, zBack}};
+    const float leftEave[4][3] = {
+        {xLeft, yEave, zFront}, {xLeft, yEave - roofThickness, zFront},
+        {xLeft, yEave - roofThickness, zBack}, {xLeft, yEave, zBack}};
+    const float rightEave[4][3] = {
+        {xRight, yEave, zFront}, {xRight, yEave - roofThickness, zFront},
+        {xRight, yEave - roofThickness, zBack}, {xRight, yEave, zBack}};
+    applyMaterial(Color{kCharcoal.r * 0.65F, kCharcoal.g * 0.65F,
+                        kCharcoal.b * 0.65F},
+                  kCharcoal, Color{0.24F, 0.23F, 0.21F}, 36.0F);
+    roofQuad(frontLeft, Color{0.0F, 0.0F, -1.0F});
+    roofQuad(frontRight, Color{0.0F, 0.0F, -1.0F});
+    roofQuad(backLeft, Color{0.0F, 0.0F, 1.0F});
+    roofQuad(backRight, Color{0.0F, 0.0F, 1.0F});
+    roofQuad(leftEave, Color{-1.0F, 0.0F, 0.0F});
+    roofQuad(rightEave, Color{1.0F, 0.0F, 0.0F});
+
+    // Solid gable infill closes the triangular end walls above the top storey.
+    applyMaterial(Color{kWarmGreige.r * 0.70F, kWarmGreige.g * 0.70F,
+                        kWarmGreige.b * 0.70F},
+                  kWarmGreige, Color{0.18F, 0.17F, 0.15F}, 14.0F);
+    glBegin(GL_TRIANGLES);
+    glNormal3f(0.0F, 0.0F, -1.0F);
+    glVertex3f(gableLeft, yEave - 0.02F, gableFront);
+    glVertex3f(xRidge, yRidge - 0.02F, gableFront);
+    glVertex3f(gableRight, yEave - 0.02F, gableFront);
+    glNormal3f(0.0F, 0.0F, 1.0F);
+    glVertex3f(gableLeft, yEave - 0.02F, gableBack);
+    glVertex3f(gableRight, yEave - 0.02F, gableBack);
+    glVertex3f(xRidge, yRidge - 0.02F, gableBack);
+    glEnd();
+
+    // A compact ridge cap hides the meeting seam without restoring the flat roof.
+    box(xRidge, yRidge + 0.035F, (zFront + zBack) * 0.5F,
+        0.18F, 0.10F, zBack - zFront + 0.06F, kCharcoal, 38.0F);
+
+    // Chimney rises through the right roof plane; its foot is buried into it.
+    constexpr float chimneyX = 2.80F;
+    constexpr float chimneyZ = 0.55F;
+    constexpr float chimneyBase = yRidge - (yRidge - yEave) *
+        ((chimneyX - xRidge) / (xRight - xRidge)) - 0.08F;
+    constexpr float chimneyTop = 11.03F;
+    box(chimneyX, chimneyBase + 0.10F, chimneyZ, 0.98F, 0.20F, 0.90F,
+        kCharcoal, 20.0F);
+    box(chimneyX, (chimneyBase + chimneyTop) * 0.5F, chimneyZ,
+        0.72F, chimneyTop - chimneyBase, 0.66F, kChimneyStone, 16.0F);
+    box(chimneyX, chimneyTop + 0.10F, chimneyZ, 0.90F, 0.20F, 0.84F,
+        kSandstone, 18.0F);
+    box(chimneyX, chimneyTop - 0.16F, chimneyZ - 0.335F,
+        0.34F, 0.22F, 0.025F, kMatteBlack, 12.0F);
 }
 
 void ellipsoid(float x, float y, float z, float sx, float sy, float sz,
@@ -723,9 +831,6 @@ void drawThirdFloor() {
                          -0.92F, 2.54F, 2.20F, 2.25F, 7.90F, 1.50F,
                          -1.08F, 2.70F, 2.00F, 2.18F, 7.88F, 1.48F);
     if (!cutawayEnabled) {
-        box(0.55F, 8.92F, -2.44F, 7.48F, 0.18F, 0.52F, kWarmGreige, 18.0F);
-    }
-    if (!cutawayEnabled) {
         upperWindow(-0.92F, 7.90F, 2.54F, 1.50F, -2.32F);
         upperWindow(2.20F, 7.90F, 2.25F, 1.50F, -2.32F);
         upperWindow(-1.08F, 7.88F, 2.70F, 1.48F, 3.28F, 1.0F);
@@ -735,15 +840,6 @@ void drawThirdFloor() {
     box(-2.55F, 7.08F, -3.08F, 3.42F, 0.22F, 1.22F, kIvory, 18.0F);
     balconyRail(-2.54F, 3.40F, -3.58F, 7.18F);
     planter(-2.55F, -3.58F, 1.62F, 7.18F);
-    // Flat roof cap and a slim terrace screen on the upper rear edge.
-    if (!cutawayEnabled) {
-        box(0.55F, 8.98F, 0.48F, 7.66F, 0.20F, 5.92F, kIvory, 18.0F);
-        for (float x : {-2.70F, -0.90F, 0.90F, 2.70F}) {
-            box(x, 9.45F, 2.84F, 0.055F, 0.76F, 0.055F, kCharcoal, 72.0F);
-        }
-        box(0.0F, 9.82F, 2.84F, 5.45F, 0.055F, 0.055F, kCharcoal, 72.0F);
-        box(0.0F, 9.45F, 2.84F, 5.45F, 0.04F, 0.055F, kCharcoal, 72.0F);
-    }
 }
 
 }  // namespace
@@ -760,7 +856,7 @@ void drawHouse() {
     drawThirdFloor();
     drawInterior();
     if (!cutawayEnabled) {
-        rooftopPergola();
+        drawGableRoof();
     }
     drawWindowGlazing();
     glPopAttrib();
