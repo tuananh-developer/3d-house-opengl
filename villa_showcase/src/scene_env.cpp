@@ -755,31 +755,32 @@ void drawKoiPatternPatch(const RenderContext& ctx, float swimPhase,
 
 void drawKoiTail(const RenderContext& ctx, float phase,
                  float r, float g, float b) {
+    // Koi have a compact, shallow forked caudal fin, not the tall fan of an angelfish.
     glPushMatrix();
     glTranslatef(-0.79f, 0.0f, 0.0f);
-    glRotatef(std::sin(phase) * 21.0f, 0.0f, 1.0f, 0.0f);
+    glRotatef(std::sin(phase) * 17.0f, 0.0f, 1.0f, 0.0f);
     setMaterial(ctx, r * 0.92f, g * 0.90f, b * 0.88f, 72.0f);
     for (int lobe : {-1, 1}) {
         glBegin(GL_TRIANGLE_FAN);
         glNormal3f(0.0f, 0.0f, 1.0f);
-        glVertex3f(-0.015f, 0.0f, 0.012f);
-        for (int i = 0; i <= 16; ++i) {
-            const float t = static_cast<float>(i) / 16.0f;
+        glVertex3f(-0.01f, 0.0f, 0.012f);
+        for (int i = 0; i <= 18; ++i) {
+            const float t = static_cast<float>(i) / 18.0f;
             const float s = std::sin(t * PI * 0.5f);
-            const float x = -0.035f - 0.43f * s;
-            const float y = static_cast<float>(lobe) * (0.035f + 0.34f * s);
-            const float z = 0.012f + 0.018f * std::sin(t * PI);
+            const float x = -0.025f - 0.34f * s;
+            const float y = static_cast<float>(lobe) * (0.018f + 0.235f * s);
+            const float z = 0.012f + 0.012f * std::sin(t * PI);
             glVertex3f(x, y, z);
         }
         glEnd();
-        for (int i = 2; i <= 14; i += 2) {
-            const float t = static_cast<float>(i) / 16.0f;
+        for (int i = 3; i <= 15; i += 3) {
+            const float t = static_cast<float>(i) / 18.0f;
             const float s = std::sin(t * PI * 0.5f);
             line3(ctx, {0.0f, 0.0f, 0.021f},
-                  {-0.035f - 0.43f * s,
-                   static_cast<float>(lobe) * (0.035f + 0.34f * s),
+                  {-0.025f - 0.34f * s,
+                   static_cast<float>(lobe) * (0.018f + 0.235f * s),
                    0.025f},
-                  0.85f, 0.94f, 0.82f, 0.65f);
+                  0.7f, 0.94f, 0.82f, 0.65f);
         }
     }
     glPopMatrix();
@@ -819,28 +820,28 @@ void drawKoiDorsalAndAnalFins(const RenderContext& ctx,
 
 void drawKoiPectoralFin(const RenderContext& ctx, int side,
                         float finPhase, float r, float g, float b) {
+    // Small swept pectoral paddle tucked against the shoulder, with restrained strokes.
     glPushMatrix();
-    glTranslatef(0.075f, -0.060f, static_cast<float>(side) * 0.175f);
-    glRotatef(std::sin(finPhase * 0.78f + side * 0.8f) * 24.0f,
+    glTranslatef(0.10f, -0.060f, static_cast<float>(side) * 0.172f);
+    glRotatef(std::sin(finPhase * 0.78f + side * 0.8f) * 13.0f,
               1.0f, 0.0f, 0.0f);
-    setMaterial(ctx, std::min(1.0f, r * 0.90f + 0.08f),
-                std::min(1.0f, g * 0.86f + 0.07f),
-                std::min(1.0f, b * 0.82f + 0.06f), 58.0f, 0.0f, 0.0f, 0.0f, 0.94f);
+    setMaterial(ctx, std::min(1.0f, r * 0.88f + 0.08f),
+                std::min(1.0f, g * 0.84f + 0.07f),
+                std::min(1.0f, b * 0.80f + 0.06f), 58.0f, 0.0f, 0.0f, 0.0f, 0.94f);
     glBegin(GL_TRIANGLE_FAN);
     glNormal3f(0.0f, 1.0f, 0.0f);
     glVertex3f(0.0f, 0.0f, 0.0f);
-    glVertex3f(-0.10f, -0.025f, static_cast<float>(side) * 0.10f);
-    glVertex3f(-0.28f, -0.095f, static_cast<float>(side) * 0.25f);
-    glVertex3f(-0.43f, -0.16f, static_cast<float>(side) * 0.38f);
-    glVertex3f(-0.35f, -0.075f, static_cast<float>(side) * 0.30f);
-    glVertex3f(-0.18f, 0.025f, static_cast<float>(side) * 0.16f);
-    glVertex3f(-0.10f, -0.025f, static_cast<float>(side) * 0.10f);
+    glVertex3f(-0.075f, -0.018f, static_cast<float>(side) * 0.045f);
+    glVertex3f(-0.20f, -0.060f, static_cast<float>(side) * 0.155f);
+    glVertex3f(-0.29f, -0.095f, static_cast<float>(side) * 0.205f);
+    glVertex3f(-0.22f, -0.055f, static_cast<float>(side) * 0.145f);
+    glVertex3f(-0.09f, 0.012f, static_cast<float>(side) * 0.065f);
     glEnd();
-    for (int i = 1; i <= 4; ++i) {
-        const float t = static_cast<float>(i) / 5.0f;
+    for (int i = 1; i <= 3; ++i) {
+        const float t = static_cast<float>(i) / 4.0f;
         line3(ctx, {0.0f, 0.002f, 0.006f},
-              {-0.43f * t, -0.16f * t, static_cast<float>(side) * 0.38f * t},
-              0.8f, 0.98f, 0.84f, 0.67f);
+              {-0.29f * t, -0.095f * t, static_cast<float>(side) * 0.205f * t},
+              0.65f, 0.96f, 0.84f, 0.68f);
     }
     glPopMatrix();
 }
@@ -849,35 +850,34 @@ void drawKoiPelvicFins(const RenderContext& ctx, float finPhase,
                        float r, float g, float b) {
     for (int side : {-1, 1}) {
         glPushMatrix();
-        glTranslatef(-0.18f, -0.135f, static_cast<float>(side) * 0.105f);
-        glRotatef(std::sin(finPhase * 0.64f + side) * 13.0f, 1.0f, 0.0f, 0.0f);
+        glTranslatef(-0.24f, -0.145f, static_cast<float>(side) * 0.105f);
+        glRotatef(std::sin(finPhase * 0.64f + side) * 9.0f, 1.0f, 0.0f, 0.0f);
         setMaterial(ctx, r * 0.82f + 0.10f, g * 0.82f + 0.08f,
                     b * 0.82f + 0.06f, 50.0f);
         glBegin(GL_TRIANGLE_FAN);
         glNormal3f(0.0f, -1.0f, 0.0f);
         glVertex3f(0.0f, 0.0f, 0.0f);
-        glVertex3f(-0.16f, -0.025f, side * 0.07f);
-        glVertex3f(-0.31f, -0.10f, side * 0.15f);
-        glVertex3f(-0.19f, -0.12f, side * 0.12f);
+        glVertex3f(-0.09f, -0.015f, side * 0.035f);
+        glVertex3f(-0.19f, -0.055f, side * 0.085f);
+        glVertex3f(-0.12f, -0.065f, side * 0.065f);
         glEnd();
         glPopMatrix();
     }
 }
 
 void drawKoiGillArcs(const RenderContext& ctx, float phase) {
+    // One short gill cover seam on either side; avoid repeated bands around the head.
     for (int side : {-1, 1}) {
-        for (int segment = 0; segment < 3; ++segment) {
-            const float x = 0.39f + segment * 0.045f;
-            V3 previous{};
-            for (int j = 0; j <= 8; ++j) {
-                const float a = static_cast<float>(side) *
-                                (0.38f + 0.13f * static_cast<float>(j));
-                float y = 0.0f, z = 0.0f, ny = 0.0f, nz = 0.0f;
-                koiSurfacePoint(x, a, phase, 0.009f, y, z, ny, nz);
-                V3 current{x, y, z};
-                if (j > 0) line3(ctx, previous, current, 0.9f, 0.53f, 0.37f, 0.28f);
-                previous = current;
-            }
+        V3 previous{};
+        for (int j = 0; j <= 7; ++j) {
+            const float t = static_cast<float>(j) / 7.0f;
+            const float a = static_cast<float>(side) * (0.46f + 0.46f * t);
+            const float x = 0.43f - 0.035f * std::sin(t * PI);
+            float y = 0.0f, z = 0.0f, ny = 0.0f, nz = 0.0f;
+            koiSurfacePoint(x, a, phase, 0.010f, y, z, ny, nz);
+            V3 current{x, y, z};
+            if (j > 0) line3(ctx, previous, current, 0.65f, 0.48f, 0.33f, 0.25f);
+            previous = current;
         }
     }
 }
@@ -960,17 +960,7 @@ void drawKoiPondWaterAndFish(const RenderContext& ctx) {
         glPopMatrix();
     }
 
-    // Soft wake rings trail the fish.
-    for (int i = 0; i < 3; ++i) {
-        const float phase = ctx.timeSec * (0.43f + 0.035f * static_cast<float>(i % 3)) + offsets[i];
-        const float rx = 2.08f - 0.16f * static_cast<float>(i % 2);
-        const float rz = 1.34f - 0.12f * static_cast<float>(i % 3);
-        const float x = cx + std::cos(phase) * rx;
-        const float z = cz + std::sin(phase * 0.91f + i * 0.13f) * rz;
-        const float pulse = 0.5f + 0.5f * std::sin(ctx.timeSec * 2.2f + i * 1.8f);
-        torusRing(ctx, x - 0.25f, 0.418f, z, 0.012f, 0.18f + pulse * 0.055f,
-                  0.24f, 0.62f, 0.64f, 8, 24, 70.0f);
-    }
+    // No decorative halos or torus rings around the fish; keep the pond surface clean.
 
     // Transparent moving caustics over the fish make them read as submerged.
     const float drift = std::fmod(ctx.timeSec * 0.055f, 1.0f);
