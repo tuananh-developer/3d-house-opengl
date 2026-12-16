@@ -736,7 +736,7 @@ void drawWestResidentialWing(const RenderContext& ctx) {
     // Long pool-facing balcony on three substantial limestone columns.
     texturedBox(ctx, tex.limestone, 0.55f, x, 4.56f, 5.63f, 9.95f, 0.22f, 1.78f,
                 0.80f, 0.78f, 0.72f, 48);
-    for (float px : {-18.55f, -14.55f, -10.55f}) {
+    for (float px : {-18.55f, -10.55f}) {
         taperedCylinder(ctx, px, 0.72f, 5.78f, 0.30f, 0.24f, 3.70f,
                         0.84f, 0.82f, 0.76f, 20, 54);
         box(ctx, px, 4.47f, 5.78f, 0.62f, 0.18f, 0.62f, 0.88f, 0.85f, 0.78f, 58);
