@@ -5,7 +5,8 @@ A small 3D house scene built with **C++17, OpenGL, FreeGLUT, GLU and CMake**. Th
 ## Features
 
 - Procedural house geometry: walls, gable roof, chimney, door, windows and porch.
-- Environment: ground, walkway, flower beds, trees and fence.
+- Curated blue-hour villa setting: limestone arrival court, stepping-stone approach, reflecting pool, tiered fountain, flowering beds, warm path lights and a modern perimeter gate.
+- Layered ornamental trees, shrubs and dual-tone key/fill lighting for a more cinematic presentation.
 - Orbit and pan camera with bounded, distance-aware zoom in both projection modes.
 - Perspective and orthographic projection modes.
 - World-space positional lighting, materials and depth testing.
@@ -55,6 +56,7 @@ Run the executable from a desktop session with an OpenGL-capable display. A head
 | + / = | Zoom in |
 | - / _ | Zoom out |
 | P | Toggle perspective / orthographic projection |
+| I | Toggle interior / cutaway view |
 | L | Toggle lighting |
 | R | Reset camera and display options |
 | Q / Esc | Quit |
