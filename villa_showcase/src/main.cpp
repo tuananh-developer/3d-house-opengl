@@ -1,4 +1,6 @@
 #include <GL/glut.h>
+#include <GL/glu.h>
+#include <initializer_list>
 #include <algorithm>
 #include <cmath>
 #include <cstdlib>
