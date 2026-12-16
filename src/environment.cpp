@@ -84,6 +84,12 @@ void horizontalRing(float x, float y, float z, float majorRadius,
 
 void flower(float x, float y, float z, float petalR,
             float petalG, float petalB) {
+    drawBox(x, y - 0.20F, z, 0.035F, 0.40F, 0.035F,
+            0.12F, 0.27F, 0.12F);
+    sphere(x - 0.09F, y - 0.25F, z, 0.13F, 0.045F, 0.055F,
+           0.17F, 0.36F, 0.16F, 8.0F);
+    sphere(x + 0.09F, y - 0.31F, z, 0.13F, 0.045F, 0.055F,
+           0.17F, 0.36F, 0.16F, 8.0F);
     for (int i = 0; i < 5; ++i) {
         const float angle = 2.0F * kPi * static_cast<float>(i) / 5.0F;
         sphere(x + std::cos(angle) * 0.105F, y,
