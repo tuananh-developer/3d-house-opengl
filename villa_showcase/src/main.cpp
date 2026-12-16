@@ -15,10 +15,10 @@ namespace {
 using namespace aurelia;
 
 // Smooth damped camera state
-float camYaw = 35.0f, camPitch = 21.0f, camDist = 50.5f;
+float camYaw = 35.0f, camPitch = 21.0f, camDist = 48.0f;
 float targetX = 0.0f, targetY = 3.6f, targetZ = 1.8f;
 
-float goalYaw = 35.0f, goalPitch = 21.0f, goalDist = 50.5f;
+float goalYaw = 35.0f, goalPitch = 21.0f, goalDist = 48.0f;
 float goalTargetX = 0.0f, goalTargetY = 3.6f, goalTargetZ = 1.8f;
 
 int mouseX = 0, mouseY = 0;
@@ -253,31 +253,31 @@ void setCameraPreset(int id) {
     cinematicTour = false;
     switch (id) {
         case 1:  // Hero 3/4 Billionaire Estate View
-            goalYaw = 35.0f; goalPitch = 21.0f; goalDist = 50.5f;
+            goalYaw = 35.0f; goalPitch = 21.0f; goalDist = 48.0f;
             goalTargetX = 0.0f; goalTargetY = 3.6f; goalTargetZ = 1.8f;
             break;
         case 2:  // Infinity Pool, Cabana & Fire-Bowls
-            goalYaw = -34.0f; goalPitch = 19.0f; goalDist = 24.5f;
+            goalYaw = -34.0f; goalPitch = 19.0f; goalDist = 24.0f;
             goalTargetX = -13.2f; goalTargetY = 1.4f; goalTargetZ = 10.5f;
             break;
         case 3:  // Grand 3-Storey Atrium & Ceremonial Bridge
-            goalYaw = 2.0f; goalPitch = 13.0f; goalDist = 25.5f;
+            goalYaw = 2.0f; goalPitch = 13.0f; goalDist = 25.0f;
             goalTargetX = 0.40f; goalTargetY = 4.2f; goalTargetZ = 3.2f;
             break;
         case 4:  // Helipad & 2-Car Supercar Gallery
-            goalYaw = 48.0f; goalPitch = 22.0f; goalDist = 24.0f;
+            goalYaw = 48.0f; goalPitch = 22.0f; goalDist = 23.0f;
             goalTargetX = 15.9f; goalTargetY = 3.8f; goalTargetZ = 0.8f;
             break;
         case 5:  // Aerial Bird's-Eye Estate Overview
-            goalYaw = 28.0f; goalPitch = 48.0f; goalDist = 60.5f;
+            goalYaw = 28.0f; goalPitch = 48.0f; goalDist = 58.5f;
             goalTargetX = 0.0f; goalTargetY = 2.0f; goalTargetZ = 1.0f;
             break;
         case 6:  // Rear Loggia & Sunken Fire-Pit Lounge
-            goalYaw = 152.0f; goalPitch = 19.0f; goalDist = 29.0f;
+            goalYaw = 152.0f; goalPitch = 19.0f; goalDist = 28.0f;
             goalTargetX = 0.0f; goalTargetY = 2.6f; goalTargetZ = -7.5f;
             break;
         case 7:  // Close-Up Inside Living Salon, Piano & Foyer
-            goalYaw = -16.0f; goalPitch = 11.0f; goalDist = 16.0f;
+            goalYaw = -16.0f; goalPitch = 11.0f; goalDist = 15.0f;
             goalTargetX = -4.8f; goalTargetY = 2.4f; goalTargetZ = 1.8f;
             break;
         default:
@@ -299,7 +299,7 @@ void updateIdle() {
     if (cinematicTour) {
         goalYaw += dt * 11.0f;
         goalPitch = 20.0f + 6.5f * std::sin(animTime * 0.32f);
-        goalDist = 46.0f + 7.5f * std::cos(animTime * 0.22f);
+        goalDist = 44.0f + 7.5f * std::cos(animTime * 0.22f);
         goalTargetX = 0.0f;
         goalTargetY = 3.4f;
         goalTargetZ = 1.2f;
