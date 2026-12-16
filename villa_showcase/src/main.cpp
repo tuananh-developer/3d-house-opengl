@@ -280,9 +280,9 @@ void setCameraPreset(int id) {
             goalYaw = -16.0f; goalPitch = 11.0f; goalDist = 15.0f;
             goalTargetX = -4.8f; goalTargetY = 2.4f; goalTargetZ = 1.8f;
             break;
-        case 8:  // Japanese Koi Courtyard & Moving Fish
-            goalYaw = 68.0f; goalPitch = 31.0f; goalDist = 7.6f;
-            goalTargetX = -14.70f; goalTargetY = 0.39f; goalTargetZ = -10.30f;
+        case 8:  // Koi Courtyard — elevated close-up to read the fish beneath the water
+            goalYaw = 68.0f; goalPitch = 42.0f; goalDist = 7.2f;
+            goalTargetX = -14.70f; goalTargetY = 0.34f; goalTargetZ = -10.30f;
             break;
         case 9:  // West Pavilion Conservatory & Guest Suite
             goalYaw = 4.0f; goalPitch = 16.0f; goalDist = 10.8f;

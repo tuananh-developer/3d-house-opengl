@@ -434,6 +434,221 @@ void drawInteriors(const RenderContext& ctx) {
         cylinder(ctx, tx, 8.46f, 2.3f, 0.46f, 0.06f, 0.94f, 0.92f, 0.88f, 16, 85);
     }
     glowSphere(ctx, 4.8f, 9.72f, -0.8f, 0.16f, 1.0f, 0.80f, 0.45f, 2.4f, 0.32f * (0.4f + 0.6f * glow));
+
+    // --- CINEMATIC FINISH PASS: tactile furniture, curated objects and layered light ---
+
+    // Master suite: layered linen, tailored pillows, bedside stone and a quiet art wall.
+    box(ctx, -6.0f, 5.155f, -1.46f, 2.50f, 0.035f, 1.55f, 0.76f, 0.68f, 0.54f, 32);
+    for (float px : {-6.83f, -6.0f, -5.17f}) {
+        box(ctx, px, 5.225f, -2.92f, 0.68f, 0.115f, 0.42f,
+            0.97f, 0.94f, 0.88f, 26);
+        box(ctx, px, 5.205f, -2.67f, 0.62f, 0.055f, 0.10f,
+            0.82f, 0.73f, 0.57f, 28);
+    }
+    for (float px : {-7.78f, -4.22f}) {
+        texturedBox(ctx, tex.wood, 0.75f, px, 4.72f, -3.03f,
+                    0.70f, 0.52f, 0.72f, 0.38f, 0.23f, 0.13f, 48);
+        texturedBox(ctx, tex.marble, 0.75f, px, 5.00f, -3.03f,
+                    0.76f, 0.055f, 0.78f, 0.94f, 0.91f, 0.83f, 88);
+        box(ctx, px, 5.035f, -3.03f, 0.12f, 0.025f, 0.12f,
+            0.88f, 0.67f, 0.31f, 92);
+    }
+    box(ctx, -6.0f, 6.25f, -4.57f, 2.25f, 1.22f, 0.10f,
+        0.18f, 0.15f, 0.13f, 62);
+    box(ctx, -6.0f, 6.25f, -4.505f, 2.08f, 1.05f, 0.025f,
+        0.12f, 0.30f, 0.34f, 36, 0.015f, 0.035f, 0.040f);
+    box(ctx, -6.0f, 5.66f, -4.48f, 2.48f, 0.045f, 0.05f,
+        0.84f, 0.66f, 0.34f, 82);
+
+    // Living salon: stitched cushions, brass feet and a styled coffee-table vignette.
+    for (float px : {-7.05f, -6.0f, -4.95f}) {
+        box(ctx, px, 1.205f, -2.28f, 0.90f, 0.075f, 0.80f,
+            0.96f, 0.93f, 0.87f, 24);
+    }
+    for (float px : {-7.32f, -4.28f}) {
+        for (float pz : {-2.72f, -0.10f}) {
+            cylinder(ctx, px, 0.70f, pz, 0.045f, 0.20f,
+                     0.42f, 0.31f, 0.20f, 10, 72);
+        }
+    }
+    box(ctx, -5.80f, 1.105f, -0.50f, 1.34f, 0.018f, 0.72f,
+        0.20f, 0.33f, 0.35f, 48);
+    box(ctx, -5.80f, 1.125f, -0.50f, 0.92f, 0.022f, 0.56f,
+        0.91f, 0.84f, 0.68f, 70);
+    sphere(ctx, -5.80f, 1.20f, -0.50f, 0.11f, 0.045f, 0.11f,
+           0.86f, 0.20f, 0.25f, 70);
+
+    // Dining room: real glass silhouettes, linen runners and a composed centrepiece.
+    box(ctx, 5.80f, 1.505f, 1.90f, 3.45f, 0.018f, 0.22f,
+        0.82f, 0.68f, 0.42f, 65);
+    for (int i = 0; i < 4; ++i) {
+        const float gx = 4.35f + i * 0.95f;
+        for (float gz : {1.12f, 2.66f}) {
+            cylinder(ctx, gx, 1.535f, gz, 0.018f, 0.16f,
+                     0.77f, 0.84f, 0.86f, 10, 95);
+            sphere(ctx, gx, 1.70f, gz, 0.075f, 0.095f, 0.075f,
+                   0.72f, 0.86f, 0.88f, 105);
+            cylinder(ctx, gx, 1.54f, gz, 0.050f, 0.012f,
+                     0.83f, 0.70f, 0.40f, 12, 92);
+        }
+    }
+    for (int i = 0; i < 3; ++i) {
+        sphere(ctx, 5.35f + i * 0.42f, 1.62f, 1.90f,
+               0.12f, 0.09f, 0.12f,
+               0.88f, 0.28f + 0.12f * i, 0.24f, 52);
+    }
+    // A warm linear pendant floats above the formal dining table.
+    cylinder(ctx, 5.80f, 2.72f, 1.90f, 0.025f, 0.78f,
+             0.77f, 0.59f, 0.31f, 10, 95);
+    box(ctx, 5.80f, 3.08f, 1.90f, 2.65f, 0.10f, 0.38f,
+        0.13f, 0.14f, 0.16f, 92);
+    box(ctx, 5.80f, 3.015f, 1.90f, 2.42f, 0.025f, 0.20f,
+        0.98f, 0.77f, 0.42f, 68, 0.70f * emitScale, 0.43f * emitScale, 0.14f * emitScale);
+
+    // Show kitchen: inset induction hob, dark sink, sculpted brass tap and task strip.
+    box(ctx, 5.80f, 1.682f, -1.68f, 0.92f, 0.022f, 0.68f,
+        0.13f, 0.15f, 0.17f, 105);
+    for (int i = 0; i < 3; ++i) {
+        torusRing(ctx, 5.54f + i * 0.25f, 1.699f, -1.72f,
+                  0.070f, 0.084f, 0.52f, 0.55f, 0.57f, 10, 20, 98);
+    }
+    box(ctx, 6.70f, 1.685f, -1.67f, 0.72f, 0.018f, 0.48f,
+        0.12f, 0.15f, 0.17f, 95);
+    cylinder(ctx, 6.38f, 1.70f, -1.92f, 0.035f, 0.42f,
+             0.78f, 0.62f, 0.32f, 12, 105);
+    torusRing(ctx, 6.38f, 2.10f, -1.82f, 0.025f, 0.16f,
+              0.78f, 0.62f, 0.32f, 10, 20, 105);
+    box(ctx, 5.80f, 2.72f, -1.65f, 3.10f, 0.045f, 0.05f,
+        1.0f, 0.76f, 0.39f, 70, 0.62f * emitScale, 0.39f * emitScale, 0.13f * emitScale);
+
+    // Billiard salon: six inset pockets, a proper racked set and a three-light canopy.
+    for (float px : {4.48f, 5.80f, 7.12f}) {
+        for (float pz : {0.86f, 2.34f}) {
+            torusRing(ctx, px, 5.285f, pz, 0.043f, 0.078f,
+                      0.09f, 0.10f, 0.11f, 10, 20, 58);
+        }
+    }
+    const float ballColours[10][3] = {
+        {0.96f, 0.80f, 0.12f}, {0.12f, 0.26f, 0.72f}, {0.82f, 0.12f, 0.14f},
+        {0.43f, 0.16f, 0.55f}, {0.95f, 0.44f, 0.08f}, {0.10f, 0.46f, 0.28f},
+        {0.52f, 0.12f, 0.16f}, {0.10f, 0.12f, 0.15f}, {0.88f, 0.82f, 0.68f},
+        {0.95f, 0.95f, 0.93f}
+    };
+    int ballIndex = 0;
+    for (int row = 0; row < 4; ++row) {
+        for (int col = 0; col <= row; ++col) {
+            const float bx = 6.10f + row * 0.15f;
+            const float bz = 1.60f + (static_cast<float>(col) - row * 0.5f) * 0.14f;
+            const float* c = ballColours[ballIndex++];
+            sphere(ctx, bx, 5.325f, bz, 0.058f, 0.058f, 0.058f,
+                   c[0], c[1], c[2], 112.0f);
+        }
+    }
+    sphere(ctx, 4.95f, 5.325f, 1.60f, 0.058f, 0.058f, 0.058f,
+           0.98f, 0.98f, 0.96f, 115.0f);
+    line3(ctx, {4.30f, 5.52f, 0.55f}, {5.25f, 5.42f, 1.20f},
+          2.2f, 0.62f, 0.42f, 0.22f);
+    for (float lx : {4.90f, 5.80f, 6.70f}) {
+        cylinder(ctx, lx, 6.60f, 1.60f, 0.018f, 0.62f,
+                 0.64f, 0.48f, 0.26f, 10, 90);
+        taperedCylinder(ctx, lx, 6.40f, 1.60f, 0.25f, 0.34f, 0.18f,
+                        0.12f, 0.14f, 0.16f, 18, 82);
+        glowSphere(ctx, lx, 6.30f, 1.60f, 0.07f,
+                   0.72f, 0.94f, 0.72f, 2.3f, 0.28f * emitScale);
+    }
+
+    // Executive study: a real desk setup with twin displays, keyboard, chair and brass task lamp.
+    box(ctx, 6.40f, 5.55f, -2.34f, 0.055f, 0.08f, 0.06f,
+        0.76f, 0.60f, 0.32f, 90);
+    box(ctx, 6.25f, 5.29f, -2.13f, 0.76f, 0.025f, 0.24f,
+        0.10f, 0.11f, 0.12f, 48);
+    for (int i = 0; i < 12; ++i) {
+        box(ctx, 5.90f + i * 0.06f, 5.306f, -2.13f,
+            0.025f, 0.006f, 0.14f, 0.72f, 0.74f, 0.76f, 56);
+    }
+    sphere(ctx, 6.92f, 5.31f, -2.16f, 0.075f, 0.028f, 0.055f,
+           0.20f, 0.22f, 0.24f, 60);
+    box(ctx, 5.52f, 5.35f, -2.63f, 0.64f, 0.42f, 0.055f,
+        0.06f, 0.08f, 0.10f, 102);
+    box(ctx, 5.52f, 5.35f, -2.595f, 0.55f, 0.31f, 0.018f,
+        0.12f, 0.28f, 0.34f, 95, 0.02f, 0.08f, 0.12f);
+    box(ctx, 6.35f, 4.88f, -1.42f, 0.88f, 0.18f, 0.80f,
+        0.12f, 0.13f, 0.15f, 52);
+    box(ctx, 6.35f, 5.30f, -1.78f, 0.82f, 0.64f, 0.14f,
+        0.16f, 0.18f, 0.21f, 70);
+    for (float px : {6.0f, 6.70f}) {
+        cylinder(ctx, px, 4.55f, -1.42f, 0.035f, 0.48f,
+                 0.12f, 0.13f, 0.15f, 10, 65);
+    }
+    cylinder(ctx, 7.40f, 5.25f, -2.20f, 0.025f, 0.55f,
+             0.78f, 0.60f, 0.31f, 10, 95);
+    line3(ctx, {7.40f, 5.78f, -2.20f}, {7.10f, 5.92f, -2.20f},
+          2.0f, 0.82f, 0.64f, 0.34f);
+    glowSphere(ctx, 7.08f, 5.92f, -2.20f, 0.065f,
+               1.0f, 0.80f, 0.48f, 2.1f, 0.24f * emitScale);
+
+    // Penthouse cinema: framed micro-LED wall, acoustic fins, subwoofers and plush seat pads.
+    box(ctx, -4.50f, 8.85f, -3.535f, 3.82f, 2.05f, 0.08f,
+        0.16f, 0.17f, 0.19f, 105);
+    box(ctx, -4.50f, 8.85f, -3.485f, 3.62f, 1.86f, 0.025f,
+        0.035f, 0.055f, 0.075f, 118, 0.015f, 0.045f, 0.075f);
+    box(ctx, -4.50f, 7.585f, 1.13f, 3.10f, 0.065f, 0.98f,
+        0.16f, 0.25f, 0.34f, 35);
+    for (float px : {-5.55f, -4.50f, -3.45f}) {
+        box(ctx, px, 8.085f, 1.12f, 0.92f, 0.075f, 0.82f,
+            0.30f, 0.42f, 0.53f, 26);
+        box(ctx, px, 8.20f, 1.57f, 0.88f, 0.48f, 0.16f,
+            0.18f, 0.29f, 0.40f, 30);
+        box(ctx, px - 0.43f, 8.02f, 1.10f, 0.08f, 0.30f, 0.72f,
+            0.11f, 0.17f, 0.23f, 50);
+        box(ctx, px + 0.43f, 8.02f, 1.10f, 0.08f, 0.30f, 0.72f,
+            0.11f, 0.17f, 0.23f, 50);
+    }
+    for (int i = 0; i < 18; ++i) {
+        const float px = -6.65f + i * 0.25f;
+        box(ctx, px, 8.80f, -3.36f, 0.035f, 1.72f, 0.035f,
+            0.25f, 0.19f, 0.14f, 52);
+    }
+    for (float px : {-6.72f, -2.28f}) {
+        box(ctx, px, 8.80f, -3.25f, 0.24f, 1.05f, 0.30f,
+            0.035f, 0.045f, 0.055f, 90);
+        sphere(ctx, px, 8.98f, -3.08f, 0.075f, 0.075f, 0.035f,
+               0.10f, 0.12f, 0.14f, 80);
+        sphere(ctx, px, 8.58f, -3.08f, 0.12f, 0.12f, 0.04f,
+               0.08f, 0.10f, 0.12f, 80);
+    }
+    box(ctx, -4.50f, 7.58f, -0.10f, 4.10f, 0.025f, 0.05f,
+        0.90f, 0.66f, 0.30f, 70, 0.55f * emitScale, 0.31f * emitScale, 0.09f * emitScale);
+
+    // Cocktail bar: illuminated bottle plinths, decanters and glassware on the onyx counter.
+    for (int i = 0; i < 4; ++i) {
+        const float bx = 3.62f + i * 0.76f;
+        cylinder(ctx, bx, 8.68f, -0.52f, 0.018f, 0.12f,
+                 0.72f, 0.56f, 0.31f, 10, 100);
+        sphere(ctx, bx, 8.86f, -0.52f, 0.075f, 0.13f, 0.075f,
+               0.37f + i * 0.06f, 0.18f, 0.08f, 100);
+        cylinder(ctx, bx, 8.98f, -0.52f, 0.025f, 0.10f,
+                 0.72f, 0.56f, 0.31f, 10, 100);
+    }
+    for (float bx : {4.12f, 5.45f}) {
+        cylinder(ctx, bx, 8.70f, 2.30f, 0.014f, 0.16f,
+                 0.80f, 0.87f, 0.89f, 10, 105);
+        sphere(ctx, bx, 8.86f, 2.30f, 0.085f, 0.10f, 0.085f,
+               0.78f, 0.88f, 0.90f, 110);
+    }
+
+    // A gallery-like finish for the central landing: sculptural plinths and framed art.
+    for (int side : {-1, 1}) {
+        const float px = static_cast<float>(side) * 8.70f;
+        box(ctx, px, 1.12f, 3.55f, 0.66f, 0.16f, 0.66f,
+            0.18f, 0.19f, 0.20f, 72);
+        taperedCylinder(ctx, px, 1.20f, 3.55f, 0.13f, 0.19f, 0.74f,
+                        0.82f, 0.66f, 0.40f, 16, 95);
+        sphere(ctx, px, 2.12f, 3.55f, 0.20f, 0.31f, 0.20f,
+               0.74f, 0.60f, 0.43f, 100);
+        glowSphere(ctx, px, 2.48f, 3.55f, 0.055f,
+                   1.0f, 0.78f, 0.42f, 2.1f, 0.22f * emitScale);
+    }
 }
 
 void drawArchedEntry(const RenderContext& ctx) {
