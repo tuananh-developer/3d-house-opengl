@@ -1,4 +1,5 @@
 #include "scene_env.hpp"
+#include "stark_environment.hpp"
 #include "primitives.hpp"
 #include "textures.hpp"
 
@@ -753,48 +754,13 @@ void drawSkyAndBackdrop(const RenderContext& ctx) {
 }
 
 void drawEnvironmentOpaque(const RenderContext& ctx) {
-    const auto& tex = getTextures();
-
-    box(ctx, 0.0f, -0.35f, 0.0f, 200.0f, 0.30f, 200.0f,
-        ctx.isNight() ? 0.05f : 0.15f,
-        ctx.isNight() ? 0.11f : 0.29f,
-        ctx.isNight() ? 0.06f : 0.14f, 10.0f);
-    drawDistantHills(ctx);
-
-    // Manicured estate lawn (44m x 36m, top at y = 0.0)
-    texturedBox(ctx, tex.grass, 0.16f, 0.0f, -0.15f, 1.5f, 44.0f, 0.30f, 36.0f,
-                0.22f, 0.49f, 0.20f, 14.0f);
-
-    // Grand travertine motor court & driveway (top at y = 0.03)
-    texturedBox(ctx, tex.paving, 0.26f, 7.6f, 0.015f, 12.2f, 22.8f, 0.03f, 13.4f,
-                0.70f, 0.67f, 0.60f, 38.0f);
-    texturedBox(ctx, tex.paving, 0.26f, 10.9f, 0.015f, 22.0f, 7.2f, 0.03f, 7.0f,
-                0.66f, 0.63f, 0.56f, 34.0f);
-
-    // Grand arrival landing
-    texturedBox(ctx, tex.limestone, 0.5f, 0.35f, 0.04f, 6.8f, 9.2f, 0.08f, 3.4f,
-                0.78f, 0.76f, 0.70f, 36.0f);
-    drawTwinReflectingPondsAndBridge(ctx);
-
-    drawEstateGateAndWalls(ctx);
-    drawMotorCourtFountain(ctx);
-    drawPoolOpaqueAndWaterfall(ctx);
-    drawSunDeckAndCabana(ctx);
-    drawTreesAndShrubs(ctx);
-    drawGardenAccents(ctx);
+    drawStarkEnvironmentOpaque(ctx);
 }
-
 void drawEnvironmentShadowCasters(const RenderContext& ctx) {
-    drawEstateGateAndWalls(ctx);
-    drawMotorCourtFountain(ctx);
-    drawPoolOpaqueAndWaterfall(ctx);
-    drawSunDeckAndCabana(ctx);
-    drawTreesAndShrubs(ctx);
+    drawStarkEnvironmentShadowCasters(ctx);
 }
-
 void drawEnvironmentTransparent(const RenderContext& ctx) {
-    drawAnimatedPoolWaterAndParticles(ctx);
-    drawAmbientCritters(ctx);
+    drawStarkEnvironmentTransparent(ctx);
 }
 
 }  // namespace aurelia

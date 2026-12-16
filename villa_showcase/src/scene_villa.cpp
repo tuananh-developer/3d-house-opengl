@@ -1,4 +1,5 @@
 #include "scene_villa.hpp"
+#include "stark_residence.hpp"
 #include "primitives.hpp"
 #include "textures.hpp"
 
@@ -777,79 +778,13 @@ void drawFirePitFlames(const RenderContext& ctx) {
 }  // namespace
 
 void drawVillaOpaque(const RenderContext& ctx) {
-    drawInteriors(ctx);
-    drawVillaShellOpaque(ctx);
+    drawStarkResidenceOpaque(ctx);
 }
-
 void drawVillaShadowCasters(const RenderContext& ctx) {
-    drawVillaShellOpaque(ctx);
+    drawStarkResidenceShadowCasters(ctx);
 }
-
 void drawVillaTransparent(const RenderContext& ctx) {
-    if (ctx.shadowPass) return;
-    glEnable(GL_BLEND);
-    glBlendFunc(GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA);
-    glDepthMask(GL_FALSE);
-
-    // Level 1 & Level 2 Villa Glazing
-    drawGlassPaneTransparent(ctx, -5.45f, 2.42f, 4.96f, 5.50f, 3.04f);
-    drawGlassPaneTransparent(ctx, 5.60f, 2.42f, 4.96f, 5.20f, 3.04f);
-    drawGlassPaneTransparent(ctx, -5.35f, 5.90f, 4.81f, 5.30f, 2.34f);
-    drawGlassPaneTransparent(ctx, 5.50f, 5.90f, 4.81f, 5.10f, 2.34f);
-    drawGlassPaneTransparent(ctx, 0.0f, 2.42f, -4.96f, 14.1f, 3.04f);
-    drawGlassPaneTransparent(ctx, -5.00f, 5.90f, -4.81f, 5.30f, 2.34f);
-    drawGlassPaneTransparent(ctx, 5.00f, 5.90f, -4.81f, 5.30f, 2.34f);
-    drawGlassPaneTransparent(ctx, -9.46f, 2.42f, 0.0f, 4.85f, 3.04f, true);
-
-    // Level 3 Penthouse Panoramic Glass
-    drawGlassPaneTransparent(ctx, 0.0f, 9.02f, 4.00f, 13.8f, 2.86f);
-    drawGlassPaneTransparent(ctx, 0.0f, 9.02f, -4.00f, 13.8f, 2.86f);
-    drawGlassPaneTransparent(ctx, -7.60f, 9.02f, 0.0f, 7.0f, 2.86f, true);
-    drawGlassPaneTransparent(ctx, 7.60f, 9.02f, 0.0f, 7.0f, 2.86f, true);
-
-    // Level 2 & Level 3 Glass Balustrades
-    drawGlassPaneTransparent(ctx, -5.95f, 4.70f, 6.72f, 7.05f, 0.72f);
-    drawGlassPaneTransparent(ctx, 6.05f, 4.70f, 6.72f, 7.05f, 0.72f);
-    drawGlassPaneTransparent(ctx, 0.0f, 7.90f, 5.22f, 19.2f, 0.68f);
-    drawGlassPaneTransparent(ctx, 0.0f, 7.90f, -5.22f, 19.2f, 0.68f);
-    drawGlassPaneTransparent(ctx, -9.70f, 7.90f, 0.0f, 10.2f, 0.68f, true);
-    drawGlassPaneTransparent(ctx, 9.70f, 7.90f, 0.0f, 10.2f, 0.68f, true);
-
-    // Arched entry transom fan glass
-    setMaterial(ctx, 0.22f, 0.46f, 0.62f, 120.0f, 0.0f, 0.0f, 0.0f, 0.26f);
-    glBegin(GL_TRIANGLE_FAN);
-    glNormal3f(0, 0, 1);
-    glVertex3f(0.35f, 5.45f, 5.24f);
-    for (int i = 0; i <= 32; ++i) {
-        float a = PI * static_cast<float>(i) / 32.0f;
-        glVertex3f(0.35f + 1.68f * std::cos(a), 5.45f + 1.68f * std::sin(a), 5.24f);
-    }
-    glEnd();
-
-    // Supercar windshields & rear fastback glass (for both supercars!)
-    for (float sx : {11.8f, 15.8f}) {
-        quad(ctx, {sx - 0.73f, 1.01f, 2.43f}, {sx + 0.73f, 1.01f, 2.43f},
-             {sx + 0.67f, 1.40f, 1.80f}, {sx - 0.67f, 1.40f, 1.80f},
-             0, 0.72f, 0.70f, 0.16f, 0.34f, 0.48f, 120.0f, 0.58f);
-        quad(ctx, {sx - 0.67f, 1.40f, 0.42f}, {sx + 0.67f, 1.40f, 0.42f},
-             {sx + 0.73f, 0.99f, -0.32f}, {sx - 0.73f, 0.99f, -0.32f},
-             0, 0.72f, -0.70f, 0.14f, 0.30f, 0.44f, 115.0f, 0.58f);
-    }
-
-    // Helicopter panoramic bubble cockpit canopy
-    glPushMatrix();
-    glTranslatef(13.9f, 4.72f, 0.2f);
-    glRotatef(-28.0f, 0.0f, 1.0f, 0.0f);
-    glTranslatef(0.0f, 1.18f, 1.25f);
-    glScalef(0.84f, 0.62f, 1.05f);
-    setMaterial(ctx, 0.18f, 0.42f, 0.58f, 125.0f, 0.0f, 0.0f, 0.0f, 0.52f);
-    glutSolidSphere(1.0, 16, 12);
-    glPopMatrix();
-
-    glDepthMask(GL_TRUE);
-    glDisable(GL_BLEND);
-
-    drawFirePitFlames(ctx);
+    drawStarkResidenceTransparent(ctx);
 }
 
 }  // namespace aurelia

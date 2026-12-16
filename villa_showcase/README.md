@@ -1,17 +1,29 @@
-# AURELIA — 3-Storey Ultra-Luxury Private Estate
+# STARK RESIDENCE — Malibu Point Cliffside Showcase
 
-A standalone C++ / OpenGL architectural visualization of a 3-storey billionaire compound. The villa, visible interiors, penthouse sky terrace, private helipad & helicopter, 2-car supercar gallery, resort infinity pool, and procedural textures are generated entirely in C++ / OpenGL with no external image or model assets.
+A standalone C++ / OpenGL architectural visualization inspired by the fictional coastal residence seen in the Iron Man films. This is an original procedural 3D interpretation of its visual language: sculptural cast-concrete forms, a glass living pavilion cantilevered above a Pacific-facing bluff, a cliff-edge infinity pool, a private flight deck, and a high-tech engineering garage.
 
-## Visual & architectural highlights
+The film residence is a digital concept rather than a real, fully built house. This project recreates recognizable architectural cues in procedural geometry; it is not a frame-for-frame copy or a pre-rendered image.
 
-- **3-Storey Architectural Massing + Glass Penthouse**:
-  - **Level 1 (Grand Arrival)**: Triple-height limestone arched entry portal with champagne-brass pivot doors, LED-underlit marble ceremonial steps, twin reflecting ponds & marble bridge, imperial split staircase, 3-tier crystal chandelier, velvet salon with baby grand piano, and formal banquet dining room.
-  - **Level 2 (Private Suites & Cantilevered Balconies)**: Symmetrical front cantilevered terraces with glass-and-gold balustrades, master suite, and billiard lounge.
-  - **Level 3 (Penthouse Sky Pavilion)**: Set-back panoramic glass penthouse wrapped in a 360° sky terrace, topped by a floating walnut-soffit modernist overhang roof with glowing LED perimeter coves and a central skylight crown.
-- **Supercar Gallery & Private Rooftop Helipad**: Glass-framed showroom wing housing two sculpted supercars (midnight sapphire GT & rosso exotic coupe) on turntable pads, crowned by an octagonal illuminated helipad (`H`) with pulsing perimeter beacons and a twin-turbine helicopter with rotating blades.
-- **Two-Tier Resort Infinity Pool & Cabana**: Animated 3D rippling water surface spilling over a wet-edge infinity wall into a catch basin, corner flickering stone fire-bowls, elevated jacuzzi spa, cascading slate waterfall, 4-post draped cabana daybed, and sun loungers.
-- **Three Atmospheric Modes (`D`) + Planar Ground Shadows**: Daylight, Golden Hour Sunset, and Starlit Evening with twinkling stars, moon corona, atmospheric distance fog (`GL_FOG`), and stencil-buffered real-time ground shadows.
-- **Silky Damped Camera (`1`–`7`, `C`)**: Seven curated viewpoints plus a 34-second director-led camera sequence. The cinematic tour eases between eight compositions (estate hero, arrival court, infinity pool, grand atrium, motor gallery, aerial masterplan, rear loggia, and a blue-hour finale), stages daylight / golden-hour / evening lighting, pauses briefly on each composition, and displays a shot title and progress slate. Press `C` again or move the camera to take manual control.
+## Architectural highlights
+
+- **Cantilevered coastal architecture:** broad elliptical concrete slabs, floating roof planes, angled structural supports, panoramic curved glazing, warm timber soffits, and a central roof skylight.
+- **Pacific bluff environment:** stratified sandstone cliff face, broken rock ledges, animated ocean surface, specular sea glints, shoreline foam, and sparse California coastal planting.
+- **Stark engineering workshop:** glass-fronted lower garage, prototype coupe, engineering tool wall, articulated robotic arm, illuminated armor display, and a glowing arc-reactor-inspired centerpiece.
+- **Infinity pool and flight deck:** ocean-facing pool terrace, animated turquoise water, flush edge lighting, rooftop helipad, animated twin-rotor VTOL display, and perimeter beacons.
+- **Atmospheric modes:** daylight, golden-hour sunset, and starlit evening with architectural lighting and atmospheric fog.
+- **Cinematic tour:** eight directed compositions from the Pacific approach through the workshop, infinity edge, rooftop flight deck, aerial masterplan, and blue-hour finale.
+
+## Camera presets
+
+| Input | View |
+|---|---|
+| 1 | Pacific-facing cliffside hero view |
+| 2 | Floating glass living pavilion |
+| 3 | Engineering workshop and armor display |
+| 4 | Infinity pool above the ocean |
+| 5 | Rooftop flight deck |
+| 6 | Aerial cliffside masterplan |
+| 7 | Exposed coastal cliff face |
 
 ## Build & Run
 
@@ -25,15 +37,15 @@ cmake --build build-villa --parallel
 
 | Input | Action |
 |---|---|
-| Left mouse drag | Orbit around the estate |
+| Left mouse drag | Orbit around the residence |
 | Right / Middle drag or Arrow keys | Pan camera target |
 | Mouse wheel | Zoom in / out |
-| `1` – `7` | Camera presets (Hero, Poolside, Atrium, Helipad, Aerial, Rear Lounge, Interior Close-Up) |
-| `C` | Toggle cinematic drone tour |
-| `D` | Cycle lighting (Daylight → Golden Hour Sunset → Starlit Evening) |
-| `Space` | Pause / resume animations |
-| `T` | Toggle procedural textures |
-| `H` | Toggle HUD overlay |
-| `V` | Toggle wireframe |
-| `R` | Reset camera |
-| `Esc` or `Q` | Quit |
+| 1–7 | Camera presets |
+| C | Play / stop the cinematic tour |
+| D | Cycle daylight, golden hour, and starlit evening |
+| Space | Pause / resume animations |
+| T | Toggle procedural textures |
+| H | Toggle HUD overlay |
+| V | Toggle wireframe |
+| R | Reset camera |
+| Esc or Q | Quit |
