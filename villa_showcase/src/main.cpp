@@ -64,6 +64,7 @@ constexpr float kTourSegmentDuration = 4.8f;
 constexpr float kTourTravelDuration = 3.45f;
 float cinematicElapsed = 0.0f;
 int activeTourShot = 0;
+int displayedTourShot = 0;
 
 void applyCameraShot(const CameraShot& shot) {
     goalYaw = shot.yaw;
@@ -291,12 +292,12 @@ void drawHud() {
 
         char shotLabel[96];
         std::snprintf(shotLabel, sizeof(shotLabel), "AURELIA FILM  /  SHOT %02d OF %02d",
-                      std::min(activeTourShot + 1, kCinematicShotCount), kCinematicShotCount);
+                      std::min(displayedTourShot + 1, kCinematicShotCount), kCinematicShotCount);
         glColor3f(0.78f, 0.83f, 0.90f);
         drawBitmapText(394, 111, GLUT_BITMAP_8_BY_13, shotLabel);
         glColor3f(0.98f, 0.83f, 0.56f);
         drawBitmapText(394, 87, GLUT_BITMAP_HELVETICA_18,
-                       kCinematicShots[std::clamp(activeTourShot, 0, kCinematicShotCount - 1)].title);
+                       kCinematicShots[std::clamp(displayedTourShot, 0, kCinematicShotCount - 1)].title);
 
         const float progress = clamp01(cinematicElapsed /
             (kTourSegmentDuration * static_cast<float>(kCinematicShotCount - 1)));
@@ -376,12 +377,14 @@ void updateIdle() {
         if (segment >= kCinematicShotCount - 1) {
             // Land precisely on the final hero composition before ending.
             activeTourShot = kCinematicShotCount - 1;
+            displayedTourShot = activeTourShot;
             applyCameraShot(kCinematicShots[activeTourShot]);
             cinematicTour = false;
         } else {
             const float segmentTime = cinematicElapsed -
                 static_cast<float>(segment) * kTourSegmentDuration;
             const float travel = smoothstep(clamp01(segmentTime / kTourTravelDuration));
+            displayedTourShot = (travel < 0.55f) ? segment : segment + 1;
             const CameraShot& from = kCinematicShots[segment];
             const CameraShot& to = kCinematicShots[segment + 1];
 
@@ -520,6 +523,7 @@ void keyboard(unsigned char key, int, int) {
         if (cinematicTour) {
             cinematicElapsed = 0.0f;
             activeTourShot = 0;
+            displayedTourShot = 0;
             gCtx.mode = kCinematicShots[0].lighting;
             applyCameraShot(kCinematicShots[0]);
         }
