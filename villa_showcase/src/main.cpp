@@ -15,10 +15,10 @@ namespace {
 using namespace aurelia;
 
 // Smooth damped camera state
-float camYaw = 35.0f, camPitch = 21.0f, camDist = 46.0f;
+float camYaw = 35.0f, camPitch = 21.0f, camDist = 50.5f;
 float targetX = 0.0f, targetY = 3.6f, targetZ = 1.8f;
 
-float goalYaw = 35.0f, goalPitch = 21.0f, goalDist = 46.0f;
+float goalYaw = 35.0f, goalPitch = 21.0f, goalDist = 50.5f;
 float goalTargetX = 0.0f, goalTargetY = 3.6f, goalTargetZ = 1.8f;
 
 int mouseX = 0, mouseY = 0;
@@ -253,32 +253,32 @@ void setCameraPreset(int id) {
     cinematicTour = false;
     switch (id) {
         case 1:  // Hero 3/4 Billionaire Estate View
-            goalYaw = 35.0f; goalPitch = 21.0f; goalDist = 46.0f;
+            goalYaw = 35.0f; goalPitch = 21.0f; goalDist = 50.5f;
             goalTargetX = 0.0f; goalTargetY = 3.6f; goalTargetZ = 1.8f;
             break;
         case 2:  // Infinity Pool, Cabana & Fire-Bowls
-            goalYaw = -34.0f; goalPitch = 19.0f; goalDist = 23.0f;
-            goalTargetX = -11.5f; goalTargetY = 1.4f; goalTargetZ = 10.5f;
+            goalYaw = -34.0f; goalPitch = 19.0f; goalDist = 24.5f;
+            goalTargetX = -13.2f; goalTargetY = 1.4f; goalTargetZ = 10.5f;
             break;
         case 3:  // Grand 3-Storey Atrium & Ceremonial Bridge
-            goalYaw = 2.0f; goalPitch = 13.0f; goalDist = 24.5f;
-            goalTargetX = 0.35f; goalTargetY = 4.2f; goalTargetZ = 3.2f;
+            goalYaw = 2.0f; goalPitch = 13.0f; goalDist = 25.5f;
+            goalTargetX = 0.40f; goalTargetY = 4.2f; goalTargetZ = 3.2f;
             break;
         case 4:  // Helipad & 2-Car Supercar Gallery
-            goalYaw = 48.0f; goalPitch = 22.0f; goalDist = 22.0f;
-            goalTargetX = 13.8f; goalTargetY = 3.8f; goalTargetZ = 0.8f;
+            goalYaw = 48.0f; goalPitch = 22.0f; goalDist = 24.0f;
+            goalTargetX = 15.9f; goalTargetY = 3.8f; goalTargetZ = 0.8f;
             break;
         case 5:  // Aerial Bird's-Eye Estate Overview
-            goalYaw = 28.0f; goalPitch = 48.0f; goalDist = 56.0f;
+            goalYaw = 28.0f; goalPitch = 48.0f; goalDist = 60.5f;
             goalTargetX = 0.0f; goalTargetY = 2.0f; goalTargetZ = 1.0f;
             break;
         case 6:  // Rear Loggia & Sunken Fire-Pit Lounge
-            goalYaw = 152.0f; goalPitch = 19.0f; goalDist = 27.0f;
+            goalYaw = 152.0f; goalPitch = 19.0f; goalDist = 29.0f;
             goalTargetX = 0.0f; goalTargetY = 2.6f; goalTargetZ = -7.5f;
             break;
         case 7:  // Close-Up Inside Living Salon, Piano & Foyer
-            goalYaw = -16.0f; goalPitch = 11.0f; goalDist = 14.5f;
-            goalTargetX = -4.2f; goalTargetY = 2.4f; goalTargetZ = 1.8f;
+            goalYaw = -16.0f; goalPitch = 11.0f; goalDist = 16.0f;
+            goalTargetX = -4.8f; goalTargetY = 2.4f; goalTargetZ = 1.8f;
             break;
         default:
             break;
@@ -299,7 +299,7 @@ void updateIdle() {
     if (cinematicTour) {
         goalYaw += dt * 11.0f;
         goalPitch = 20.0f + 6.5f * std::sin(animTime * 0.32f);
-        goalDist = 42.0f + 7.0f * std::cos(animTime * 0.22f);
+        goalDist = 46.0f + 7.5f * std::cos(animTime * 0.22f);
         goalTargetX = 0.0f;
         goalTargetY = 3.4f;
         goalTargetZ = 1.2f;
@@ -407,7 +407,7 @@ void motion(int x, int y) {
         const float fwdX = std::sin(ya);
         const float fwdZ = std::cos(ya);
         const float panScale = camDist * 0.0014f;
-        goalTargetX = std::clamp(goalTargetX - (rightX * dx + fwdX * dy) * panScale, -22.0f, 22.0f);
+        goalTargetX = std::clamp(goalTargetX - (rightX * dx + fwdX * dy) * panScale, -25.0f, 25.0f);
         goalTargetZ = std::clamp(goalTargetZ - (rightZ * dx + fwdZ * dy) * panScale, -22.0f, 22.0f);
     }
 }
@@ -434,16 +434,16 @@ void specialKeys(int key, int, int) {
     const float fwdX = -std::sin(ya), fwdZ = -std::cos(ya);
     const float step = 1.2f;
     if (key == GLUT_KEY_LEFT) {
-        goalTargetX = std::clamp(goalTargetX - rightX * step, -22.0f, 22.0f);
+        goalTargetX = std::clamp(goalTargetX - rightX * step, -25.0f, 25.0f);
         goalTargetZ = std::clamp(goalTargetZ - rightZ * step, -22.0f, 22.0f);
     } else if (key == GLUT_KEY_RIGHT) {
-        goalTargetX = std::clamp(goalTargetX + rightX * step, -22.0f, 22.0f);
+        goalTargetX = std::clamp(goalTargetX + rightX * step, -25.0f, 25.0f);
         goalTargetZ = std::clamp(goalTargetZ + rightZ * step, -22.0f, 22.0f);
     } else if (key == GLUT_KEY_UP) {
-        goalTargetX = std::clamp(goalTargetX + fwdX * step, -22.0f, 22.0f);
+        goalTargetX = std::clamp(goalTargetX + fwdX * step, -25.0f, 25.0f);
         goalTargetZ = std::clamp(goalTargetZ + fwdZ * step, -22.0f, 22.0f);
     } else if (key == GLUT_KEY_DOWN) {
-        goalTargetX = std::clamp(goalTargetX - fwdX * step, -22.0f, 22.0f);
+        goalTargetX = std::clamp(goalTargetX - fwdX * step, -25.0f, 25.0f);
         goalTargetZ = std::clamp(goalTargetZ - fwdZ * step, -22.0f, 22.0f);
     }
 }

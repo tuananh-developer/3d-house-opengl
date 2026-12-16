@@ -10,6 +10,10 @@
 namespace aurelia {
 namespace {
 
+// A restrained horizontal expansion makes the estate feel more generous
+// without increasing its height or changing the architectural language.
+constexpr float kVillaWidthScale = 1.15f;
+
 void drawWindowMullions(const RenderContext& ctx, float x, float y, float z,
                         float w, float h, bool horizontalBars, bool rotatedY = false,
                         bool goldTrim = false) {
@@ -777,16 +781,24 @@ void drawFirePitFlames(const RenderContext& ctx) {
 }  // namespace
 
 void drawVillaOpaque(const RenderContext& ctx) {
+    glPushMatrix();
+    glScalef(kVillaWidthScale, 1.0f, 1.0f);
     drawInteriors(ctx);
     drawVillaShellOpaque(ctx);
+    glPopMatrix();
 }
 
 void drawVillaShadowCasters(const RenderContext& ctx) {
+    glPushMatrix();
+    glScalef(kVillaWidthScale, 1.0f, 1.0f);
     drawVillaShellOpaque(ctx);
+    glPopMatrix();
 }
 
 void drawVillaTransparent(const RenderContext& ctx) {
     if (ctx.shadowPass) return;
+    glPushMatrix();
+    glScalef(kVillaWidthScale, 1.0f, 1.0f);
     glEnable(GL_BLEND);
     glBlendFunc(GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA);
     glDepthMask(GL_FALSE);
@@ -850,6 +862,7 @@ void drawVillaTransparent(const RenderContext& ctx) {
     glDisable(GL_BLEND);
 
     drawFirePitFlames(ctx);
+    glPopMatrix();
 }
 
 }  // namespace aurelia
