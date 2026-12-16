@@ -30,7 +30,7 @@ A small 3D house scene built with **C++17, OpenGL, FreeGLUT, GLU and CMake**. Th
 
 ### Fedora
 
-    sudo dnf install gcc-c++ cmake freeglut-devel mesa-libGLU-devel
+    sudo dnf install gcc-c++ cmake freeglut-devel mesa-libGL-devel mesa-libGLU-devel
 
 ### Ubuntu / Debian
 
