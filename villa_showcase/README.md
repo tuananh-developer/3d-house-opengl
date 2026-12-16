@@ -4,10 +4,11 @@ A standalone C++ / OpenGL architectural visualization of a 3-storey billionaire 
 
 ## Visual & architectural highlights
 
-- **3-Storey Architectural Massing + Glass Penthouse**:
-  - **Level 1 (Grand Arrival)**: Triple-height limestone arched entry portal with champagne-brass pivot doors, LED-underlit marble ceremonial steps, twin reflecting ponds & marble bridge, imperial split staircase, 3-tier crystal chandelier, velvet salon with baby grand piano, and formal banquet dining room.
-  - **Level 2 (Private Suites & Cantilevered Balconies)**: Symmetrical front cantilevered terraces with glass-and-gold balustrades, master suite, and billiard lounge.
-  - **Level 3 (Penthouse Sky Pavilion)**: Set-back panoramic glass penthouse wrapped in a 360° sky terrace, topped by a floating walnut-soffit modernist overhang roof with glowing LED perimeter coves and a central skylight crown.
+- **Estate-Scale Architectural Composition**:
+  - **Main Residence**: Three-storey limestone mansion with a widened triple-height arched entry, champagne-brass pivot doors, imperial split staircase, three-tier crystal chandelier, formal salon, piano lounge, banquet dining room, master suite and billiard lounge.
+  - **West Residential Pavilion**: A genuinely additional two-storey guest wing with independent floor plates, a panoramic conservatory lounge, private guest suite, full-length pool-facing balcony and a timber pergola roof terrace.
+  - **Level 3 Glass Penthouse**: Set-back panoramic sky pavilion with a 360° terrace, floating walnut-soffit roof, warm perimeter coves and central skylight crown.
+  - **East Supercar Pavilion**: Separate two-car glass showroom and rooftop helipad with helicopter, balancing the residential wing on the opposite side.
 - **Supercar Gallery & Private Rooftop Helipad**: Glass-framed showroom wing housing two sculpted supercars (midnight sapphire GT & rosso exotic coupe) on turntable pads, crowned by an octagonal illuminated helipad (`H`) with pulsing perimeter beacons and a twin-turbine helicopter with rotating blades.
 - **Two-Tier Resort Infinity Pool & Cabana**: Animated 3D rippling water surface spilling over a wet-edge infinity wall into a catch basin, corner flickering stone fire-bowls, elevated jacuzzi spa, cascading slate waterfall, 4-post draped cabana daybed, and sun loungers.
 - **Three Atmospheric Modes (`D`) + Planar Ground Shadows**: Daylight, Golden Hour Sunset, and Starlit Evening with twinkling stars, moon corona, atmospheric distance fog (`GL_FOG`), and stencil-buffered real-time ground shadows.
