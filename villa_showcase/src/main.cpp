@@ -55,6 +55,7 @@ void cylinder(float x,float y,float z,float radius,float height,
               float r,float g,float b,int slices=20) {
     glPushMatrix();
     glTranslatef(x,y,z);
+    glRotatef(-90.0f,1.0f,0.0f,0.0f); // GLU cylinders are Z-aligned; rotate them upright.
     setMaterial(r,g,b,30);
     GLUquadric* q=gluNewQuadric();
     gluQuadricNormals(q,GLU_SMOOTH);
@@ -257,7 +258,7 @@ void mainVilla() {
 void wheel(float x,float y,float z) {
     glPushMatrix();
     glTranslatef(x,y,z);
-    glRotatef(90,0,0,1);
+    glRotatef(90,0,1,0); // Wheel axle runs along X.
     setMaterial(0.025f,0.028f,0.032f,18);
     GLUquadric* q=gluNewQuadric();
     gluCylinder(q,0.39f,0.39f,0.20f,24,1);
