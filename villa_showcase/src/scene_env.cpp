@@ -577,6 +577,140 @@ void drawAnimatedPoolWaterAndParticles(const RenderContext& ctx) {
     glowSphere(ctx, -15.5f, 0.64f, 7.2f, 0.10f, 0.26f, 0.88f, 1.0f, 2.5f, poolGlow);
 }
 
+void drawKoiPondOpaque(const RenderContext& ctx) {
+    const auto& tex = getTextures();
+    constexpr float cx = -14.70f;
+    constexpr float cz = -10.30f;
+
+    // A separate inset slate basin on a broad travertine plinth.
+    texturedBox(ctx, tex.limestone, 0.55f, cx, 0.10f, cz,
+                7.85f, 0.24f, 5.90f, 0.66f, 0.64f, 0.58f, 40);
+    texturedBox(ctx, tex.roofSlate, 0.65f, cx, 0.24f, cz,
+                7.15f, 0.16f, 5.20f, 0.17f, 0.21f, 0.23f, 72);
+
+    // Raised coping and champagne-bronze waterline reveal.
+    texturedBox(ctx, tex.limestone, 0.52f, cx, 0.48f, cz - 2.58f,
+                7.75f, 0.38f, 0.34f, 0.82f, 0.79f, 0.72f, 58);
+    texturedBox(ctx, tex.limestone, 0.52f, cx, 0.48f, cz + 2.58f,
+                7.75f, 0.38f, 0.34f, 0.82f, 0.79f, 0.72f, 58);
+    texturedBox(ctx, tex.limestone, 0.52f, cx - 3.72f, 0.48f, cz,
+                0.34f, 0.38f, 5.20f, 0.82f, 0.79f, 0.72f, 58);
+    texturedBox(ctx, tex.limestone, 0.52f, cx + 3.72f, 0.48f, cz,
+                0.34f, 0.38f, 5.20f, 0.82f, 0.79f, 0.72f, 58);
+    box(ctx, cx, 0.32f, cz - 2.36f, 6.95f, 0.045f, 0.045f, 0.66f, 0.48f, 0.23f, 95);
+    box(ctx, cx, 0.32f, cz + 2.36f, 6.95f, 0.045f, 0.045f, 0.66f, 0.48f, 0.23f, 95);
+    box(ctx, cx - 3.46f, 0.32f, cz, 0.045f, 0.045f, 4.72f, 0.66f, 0.48f, 0.23f, 95);
+    box(ctx, cx + 3.46f, 0.32f, cz, 0.045f, 0.045f, 4.72f, 0.66f, 0.48f, 0.23f, 95);
+
+    // Natural boulders, lily pads and lotus blossoms.
+    for (const auto& p : {V3{-17.70f, 0.34f, -12.10f}, V3{-11.80f, 0.34f, -8.55f},
+                           V3{-18.00f, 0.34f, -8.80f}, V3{-11.45f, 0.34f, -12.05f}}) {
+        sphere(ctx, p.x, p.y, p.z, 0.48f, 0.24f, 0.40f, 0.36f, 0.39f, 0.35f, 24);
+    }
+    const float pads[][2] = {
+        {-16.70f, -9.15f}, {-12.65f, -11.70f}, {-16.85f, -11.90f}, {-12.20f, -9.20f}
+    };
+    for (int i = 0; i < 4; ++i) {
+        sphere(ctx, pads[i][0], 0.445f, pads[i][1], 0.40f, 0.025f, 0.29f,
+               0.15f, 0.42f, 0.23f, 24);
+        sphere(ctx, pads[i][0] + 0.06f, 0.49f, pads[i][1] + 0.03f,
+               0.10f, 0.045f, 0.10f, 0.98f, 0.72f, 0.78f, 35);
+    }
+
+    // Stepping-stone approach from the back of the guest wing.
+    for (int i = 0; i < 4; ++i) {
+        float px = -16.15f + i * 0.98f;
+        texturedBox(ctx, tex.limestone, 0.8f, px, 0.12f, -6.95f,
+                    0.78f, 0.22f, 0.58f, 0.72f, 0.70f, 0.63f, 42);
+    }
+
+    // Japanese stone lantern on the garden edge.
+    texturedBox(ctx, tex.limestone, 0.6f, -19.15f, 0.18f, -8.45f,
+                0.76f, 0.36f, 0.76f, 0.72f, 0.70f, 0.63f, 42);
+    taperedCylinder(ctx, -19.15f, 0.35f, -8.45f, 0.20f, 0.14f, 1.15f,
+                    0.66f, 0.64f, 0.58f, 16, 35);
+    box(ctx, -19.15f, 1.45f, -8.45f, 0.72f, 0.24f, 0.72f, 0.68f, 0.66f, 0.60f, 36);
+    box(ctx, -19.15f, 1.62f, -8.45f, 0.88f, 0.10f, 0.88f, 0.64f, 0.62f, 0.57f, 38);
+    taperedCylinder(ctx, -19.15f, 1.67f, -8.45f, 0.48f, 0.08f, 0.28f,
+                    0.62f, 0.60f, 0.55f, 16, 35);
+    if (!ctx.shadowPass && ctx.warmLightStrength() > 0.08f) {
+        glowSphere(ctx, -19.15f, 1.42f, -8.45f, 0.11f,
+                   1.0f, 0.70f, 0.32f, 3.0f, 0.38f * ctx.warmLightStrength());
+    }
+
+    // Low planting and discreet path lights around the water garden.
+    drawShrub(ctx, -19.05f, -11.00f, 0.62f);
+    drawShrub(ctx, -10.35f, -8.65f, 0.56f);
+    drawFlower(ctx, -18.75f, 0.0f, -12.55f, 0.95f, 0.66f, 0.32f, 0.82f);
+    drawFlower(ctx, -10.75f, 0.0f, -12.45f, 0.96f, 0.78f, 0.58f, 0.78f);
+    const float glow = ctx.warmLightStrength();
+    for (float lx : {-17.45f, -11.95f}) {
+        box(ctx, lx, 0.28f, -7.25f, 0.18f, 0.56f, 0.18f, 0.18f, 0.20f, 0.21f, 52);
+        glowSphere(ctx, lx, 0.50f, -7.25f, 0.075f,
+                   1.0f, 0.72f, 0.38f, 2.6f, 0.26f * glow);
+    }
+}
+
+void drawKoiPondWaterAndFish(const RenderContext& ctx) {
+    if (ctx.shadowPass) return;
+    const auto& tex = getTextures();
+    constexpr float cx = -14.70f;
+    constexpr float cz = -10.30f;
+    const float drift = std::fmod(ctx.timeSec * 0.035f, 1.0f);
+
+    glEnable(GL_BLEND);
+    glBlendFunc(GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA);
+    glDepthMask(GL_FALSE);
+    texturedQuad(ctx, tex.caustic, drift, drift * 0.65f, 3.0f + drift, 2.0f + drift,
+                 {cx - 3.43f, 0.415f, cz - 2.38f},
+                 {cx + 3.43f, 0.415f, cz - 2.38f},
+                 {cx + 3.43f, 0.415f, cz + 2.38f},
+                 {cx - 3.43f, 0.415f, cz + 2.38f},
+                 0.0f, 1.0f, 0.0f, 0.10f, 0.47f, 0.51f, 112.0f, 0.55f);
+    glDepthMask(GL_TRUE);
+    glDisable(GL_BLEND);
+
+    // Five hand-built koi with orange, ivory and sumi markings, each on its own swim path.
+    for (int i = 0; i < 5; ++i) {
+        const float phase = ctx.timeSec * (0.33f + 0.035f * (i % 3)) + i * 1.42f;
+        const float rx = 2.15f - 0.22f * (i % 2);
+        const float rz = 1.45f - 0.15f * (i % 3);
+        const float fishX = cx + std::cos(phase) * rx;
+        const float fishZ = cz + std::sin(phase * 0.88f + i * 0.21f) * rz;
+        const float dx = -std::sin(phase) * rx;
+        const float dz = std::cos(phase * 0.88f + i * 0.21f) * rz * 0.88f;
+        const float heading = std::atan2(dz, dx) * 180.0f / PI;
+        const float swim = std::sin(ctx.timeSec * 5.0f + i * 1.8f) * 0.04f;
+        const bool whiteKoi = (i % 2 == 0);
+
+        glPushMatrix();
+        glTranslatef(fishX, 0.30f + swim * 0.25f, fishZ);
+        glRotatef(heading, 0.0f, 1.0f, 0.0f);
+        triangle(ctx, {-0.38f, 0.0f, 0.0f}, {-0.78f, 0.12f + swim, 0.28f},
+                 {-0.78f, -0.04f - swim, -0.28f}, 0.0f, 1.0f, 0.0f,
+                 whiteKoi ? 0.95f : 0.90f, whiteKoi ? 0.83f : 0.31f, 0.22f);
+        triangle(ctx, {0.04f, 0.0f, 0.0f}, {-0.12f, -0.08f, 0.34f},
+                 {0.27f, -0.04f, 0.24f}, 0.0f, 1.0f, 0.0f, 0.92f, 0.78f, 0.54f);
+        triangle(ctx, {0.04f, 0.0f, 0.0f}, {0.27f, -0.04f, -0.24f},
+                 {-0.12f, -0.08f, -0.34f}, 0.0f, 1.0f, 0.0f, 0.92f, 0.78f, 0.54f);
+        sphere(ctx, 0.0f, 0.0f, 0.0f, 0.52f, 0.14f, 0.23f,
+               0.94f, whiteKoi ? 0.91f : 0.48f, whiteKoi ? 0.82f : 0.17f, 58.0f);
+        sphere(ctx, 0.34f, 0.012f, 0.0f, 0.22f, 0.115f, 0.20f,
+               0.96f, whiteKoi ? 0.88f : 0.39f, whiteKoi ? 0.76f : 0.13f, 48.0f);
+        if (whiteKoi) {
+            sphere(ctx, 0.04f, 0.105f, 0.015f, 0.22f, 0.042f, 0.17f, 0.86f, 0.29f, 0.12f, 45.0f);
+            sphere(ctx, -0.25f, 0.10f, -0.045f, 0.13f, 0.035f, 0.12f, 0.88f, 0.30f, 0.13f, 42.0f);
+        } else {
+            sphere(ctx, -0.10f, 0.105f, 0.025f, 0.14f, 0.035f, 0.15f, 0.96f, 0.90f, 0.76f, 48.0f);
+            sphere(ctx, 0.30f, 0.095f, -0.015f, 0.09f, 0.030f, 0.12f, 0.95f, 0.91f, 0.78f, 48.0f);
+            sphere(ctx, -0.30f, 0.085f, 0.04f, 0.075f, 0.03f, 0.09f, 0.07f, 0.08f, 0.07f, 38.0f);
+        }
+        sphere(ctx, 0.43f, 0.07f, 0.14f, 0.035f, 0.035f, 0.035f, 0.035f, 0.035f, 0.035f, 24.0f);
+        sphere(ctx, 0.43f, 0.07f, -0.14f, 0.035f, 0.035f, 0.035f, 0.035f, 0.035f, 0.035f, 24.0f);
+        glPopMatrix();
+    }
+}
+
 void drawGardenAccents(const RenderContext& ctx) {
     const float colours[][3] = {
         {0.96f, 0.24f, 0.40f}, {0.96f, 0.58f, 0.14f}, {0.70f, 0.34f, 0.90f},
@@ -617,7 +751,6 @@ void drawTreesAndShrubs(const RenderContext& ctx) {
     drawPalm(ctx, 19.2f, 2.0f, 1.24f);
     drawPalm(ctx, -19.2f, 16.2f, 1.05f);
     drawPalm(ctx, 19.2f, 15.2f, 1.05f);
-    drawPalm(ctx, -17.5f, -12.5f, 1.15f);
     drawPalm(ctx, 18.8f, -12.2f, 1.12f);
 
     drawCypress(ctx, 5.5f, 17.6f, 1.10f);
@@ -627,7 +760,6 @@ void drawTreesAndShrubs(const RenderContext& ctx) {
     drawCypress(ctx, 19.6f, -14.6f, 1.32f);
     drawCypress(ctx, 19.5f, -5.8f, 1.18f);
 
-    drawCanopyTree(ctx, -15.5f, -9.3f, 1.30f);
     drawCanopyTree(ctx, 17.8f, -8.8f, 1.28f);
     drawCanopyTree(ctx, -19.8f, 7.8f, 1.05f);
 
@@ -778,6 +910,7 @@ void drawEnvironmentOpaque(const RenderContext& ctx) {
     drawEstateGateAndWalls(ctx);
     drawMotorCourtFountain(ctx);
     drawPoolOpaqueAndWaterfall(ctx);
+    drawKoiPondOpaque(ctx);
     drawSunDeckAndCabana(ctx);
     drawTreesAndShrubs(ctx);
     drawGardenAccents(ctx);
@@ -787,12 +920,14 @@ void drawEnvironmentShadowCasters(const RenderContext& ctx) {
     drawEstateGateAndWalls(ctx);
     drawMotorCourtFountain(ctx);
     drawPoolOpaqueAndWaterfall(ctx);
+    drawKoiPondOpaque(ctx);
     drawSunDeckAndCabana(ctx);
     drawTreesAndShrubs(ctx);
 }
 
 void drawEnvironmentTransparent(const RenderContext& ctx) {
     drawAnimatedPoolWaterAndParticles(ctx);
+    drawKoiPondWaterAndFish(ctx);
     drawAmbientCritters(ctx);
 }
 
