@@ -4,6 +4,7 @@
 #include <GL/freeglut.h>
 
 #include <cmath>
+#include <initializer_list>
 
 namespace house {
 namespace {
