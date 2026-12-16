@@ -405,6 +405,57 @@ void drawArchedEntry(const RenderContext& ctx) {
     }
 }
 
+void drawGrandPorteCochere(const RenderContext& ctx) {
+    const auto& tex = getTextures();
+    const float glow = ctx.warmLightStrength();
+    const float cx = 0.35f;
+    const float roofZ = 7.65f;
+
+    // Four independent limestone columns frame the ceremonial stair without blocking it.
+    for (float px : {cx - 4.75f, cx + 4.75f}) {
+        for (float pz : {5.55f, 9.75f}) {
+            texturedBox(ctx, tex.limestone, 0.55f, px, 0.80f, pz,
+                        0.98f, 0.30f, 0.98f, 0.80f, 0.78f, 0.70f, 50);
+            taperedCylinder(ctx, px, 0.95f, pz, 0.43f, 0.33f, 7.18f,
+                            0.86f, 0.83f, 0.76f, 24, 66);
+            torusRing(ctx, px, 1.18f, pz, 0.055f, 0.39f,
+                      0.82f, 0.78f, 0.69f, 10, 28, 60);
+            texturedBox(ctx, tex.limestone, 0.62f, px, 8.20f, pz,
+                        0.98f, 0.28f, 0.98f, 0.88f, 0.84f, 0.76f, 62);
+        }
+    }
+
+    // Floating limestone canopy stays clear of the enlarged entrance arch.
+    texturedBox(ctx, tex.limestone, 0.60f, cx, 8.50f, roofZ,
+                12.10f, 0.48f, 5.90f, 0.84f, 0.82f, 0.76f, 58);
+    texturedBox(ctx, tex.wood, 0.78f, cx, 8.245f, roofZ,
+                11.65f, 0.085f, 5.45f, 0.48f, 0.29f, 0.15f, 46);
+
+    // Slim charcoal fascia and champagne-brass perimeter inlay.
+    box(ctx, cx, 8.27f, 10.48f, 11.95f, 0.18f, 0.16f, 0.12f, 0.13f, 0.15f, 82);
+    box(ctx, cx, 8.27f, 4.82f, 11.95f, 0.18f, 0.16f, 0.12f, 0.13f, 0.15f, 82);
+    box(ctx, -5.58f, 8.27f, roofZ, 0.16f, 0.18f, 5.55f, 0.12f, 0.13f, 0.15f, 82);
+    box(ctx, 6.28f, 8.27f, roofZ, 0.16f, 0.18f, 5.55f, 0.12f, 0.13f, 0.15f, 82);
+    box(ctx, cx, 8.255f, 10.38f, 11.55f, 0.035f, 0.035f,
+        0.92f, 0.72f, 0.34f, 95);
+    box(ctx, cx, 8.255f, 4.92f, 11.55f, 0.035f, 0.035f,
+        0.92f, 0.72f, 0.34f, 95);
+
+    // Warm recessed downlights and perimeter coves.
+    if (!ctx.shadowPass && glow > 0.10f) {
+        for (float lx : {-3.3f, -1.1f, 1.1f, 3.3f}) {
+            for (float lz : {6.25f, 9.05f}) {
+                glowSphere(ctx, cx + lx, 8.18f, lz, 0.075f,
+                           1.0f, 0.78f, 0.44f, 2.2f, 0.30f * glow);
+            }
+        }
+        box(ctx, cx, 8.19f, 10.20f, 11.35f, 0.025f, 0.025f,
+            1.0f, 0.76f, 0.38f, 70, 0.85f * glow, 0.54f * glow, 0.20f * glow);
+        box(ctx, cx, 8.19f, 5.10f, 11.35f, 0.025f, 0.025f,
+            1.0f, 0.76f, 0.38f, 70, 0.85f * glow, 0.54f * glow, 0.20f * glow);
+    }
+}
+
 void drawPenthouseAndRoof(const RenderContext& ctx) {
     const auto& tex = getTextures();
     const float glow = ctx.warmLightStrength();
@@ -741,22 +792,31 @@ void drawWestResidentialWing(const RenderContext& ctx) {
                         0.84f, 0.82f, 0.76f, 20, 54);
         box(ctx, px, 4.47f, 5.78f, 0.62f, 0.18f, 0.62f, 0.88f, 0.85f, 0.78f, 58);
     }
+    box(ctx, x, 4.68f, 6.48f, 9.55f, 0.06f, 0.07f, 0.86f, 0.68f, 0.28f, 100);
     box(ctx, x, 5.42f, 6.48f, 9.55f, 0.07f, 0.08f, 0.88f, 0.70f, 0.30f, 105);
     for (int i = 0; i <= 12; ++i) {
         float px = -19.12f + i * 0.76f;
-        box(ctx, px, 5.02f, 6.48f, 0.055f, 0.78f, 0.055f, 0.14f, 0.13f, 0.12f, 82);
+        box(ctx, px, 5.02f, 6.48f, 0.045f, 0.72f, 0.045f, 0.14f, 0.13f, 0.12f, 86);
+    }
+    if (!ctx.shadowPass && glow > 0.12f) {
+        box(ctx, x, 4.43f, 6.47f, 9.30f, 0.035f, 0.035f,
+            1.0f, 0.76f, 0.38f, 70, 0.76f * glow, 0.48f * glow, 0.18f * glow);
     }
 
     // New roof terrace and timber pergola make the wing a separate architectural mass.
     texturedBox(ctx, tex.limestone, 0.50f, x, 7.43f, z, 10.00f, 0.22f, 11.25f,
                 0.82f, 0.80f, 0.74f, 50);
-    box(ctx, x, 7.88f, 5.02f, 9.75f, 0.06f, 0.07f, 0.86f, 0.68f, 0.28f, 100);
-    box(ctx, x, 7.88f, -6.10f, 9.75f, 0.06f, 0.07f, 0.86f, 0.68f, 0.28f, 100);
-    box(ctx, -19.48f, 7.88f, z, 0.07f, 0.06f, 11.0f, 0.86f, 0.68f, 0.28f, 100);
+    box(ctx, x, 8.43f, 5.02f, 9.75f, 0.07f, 0.08f, 0.86f, 0.68f, 0.28f, 100);
+    box(ctx, x, 8.43f, -6.10f, 9.75f, 0.07f, 0.08f, 0.86f, 0.68f, 0.28f, 100);
+    box(ctx, -19.48f, 8.43f, z, 0.08f, 0.07f, 11.0f, 0.86f, 0.68f, 0.28f, 100);
     for (int i = 0; i <= 12; ++i) {
         float px = -19.28f + i * 0.79f;
-        box(ctx, px, 7.66f, 5.02f, 0.05f, 0.42f, 0.05f, 0.14f, 0.13f, 0.12f, 82);
-        box(ctx, px, 7.66f, -6.10f, 0.05f, 0.42f, 0.05f, 0.14f, 0.13f, 0.12f, 82);
+        box(ctx, px, 8.00f, 5.02f, 0.055f, 0.90f, 0.055f, 0.14f, 0.13f, 0.12f, 82);
+        box(ctx, px, 8.00f, -6.10f, 0.055f, 0.90f, 0.055f, 0.14f, 0.13f, 0.12f, 82);
+    }
+    for (int i = 0; i <= 14; ++i) {
+        float pz = -5.55f + i * 0.78f;
+        box(ctx, -19.48f, 8.00f, pz, 0.055f, 0.90f, 0.055f, 0.14f, 0.13f, 0.12f, 82);
     }
     for (float px : {-18.35f, -10.75f}) {
         for (float pz : {-3.75f, 0.85f}) {
@@ -890,6 +950,7 @@ void drawVillaShellOpaque(const RenderContext& ctx) {
 
     drawWestResidentialWing(ctx);
     drawArchedEntry(ctx);
+    drawGrandPorteCochere(ctx);
     drawPenthouseAndRoof(ctx);
     drawSupercarGalleryAndHelipad(ctx);
     drawRearLoggiaAndFirePit(ctx);
@@ -948,9 +1009,9 @@ void drawVillaTransparent(const RenderContext& ctx) {
     drawGlassPaneTransparent(ctx, -14.55f, 5.92f, -5.88f, 8.15f, 2.38f);
     drawGlassPaneTransparent(ctx, -19.22f, 5.92f, -0.55f, 9.80f, 2.38f, true);
     drawGlassPaneTransparent(ctx, -14.55f, 5.02f, 6.48f, 9.45f, 0.76f);
-    drawGlassPaneTransparent(ctx, -14.55f, 7.82f, 5.02f, 9.75f, 0.66f);
-    drawGlassPaneTransparent(ctx, -14.55f, 7.82f, -6.10f, 9.75f, 0.66f);
-    drawGlassPaneTransparent(ctx, -19.48f, 7.82f, -0.55f, 11.0f, 0.66f, true);
+    drawGlassPaneTransparent(ctx, -14.55f, 7.99f, 5.02f, 9.75f, 0.82f);
+    drawGlassPaneTransparent(ctx, -14.55f, 7.99f, -6.10f, 9.75f, 0.82f);
+    drawGlassPaneTransparent(ctx, -19.48f, 7.99f, -0.55f, 11.0f, 0.82f, true);
 
     // Level 1 & Level 2 Villa Glazing
     drawGlassPaneTransparent(ctx, -5.45f, 2.42f, 4.96f, 5.50f, 3.04f);

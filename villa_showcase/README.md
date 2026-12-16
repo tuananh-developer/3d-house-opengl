@@ -5,7 +5,7 @@ A standalone C++ / OpenGL architectural visualization of a 3-storey billionaire 
 ## Visual & architectural highlights
 
 - **Estate-Scale Architectural Composition**:
-  - **Main Residence**: Three-storey limestone mansion with a widened triple-height arched entry, champagne-brass pivot doors, imperial split staircase, three-tier crystal chandelier, formal salon, piano lounge, banquet dining room, master suite and billiard lounge.
+  - **Main Residence**: Three-storey limestone mansion with a widened triple-height arched entry, champagne-brass pivot doors, a four-column porte-cochere with a timber-lined illuminated canopy, imperial split staircase, three-tier crystal chandelier, formal salon, piano lounge, banquet dining room, master suite and billiard lounge.
   - **West Residential Pavilion**: A genuinely additional two-storey guest wing with independent floor plates, a panoramic conservatory lounge, private guest suite, full-length pool-facing balcony and a timber pergola roof terrace.
   - **Level 3 Glass Penthouse**: Set-back panoramic sky pavilion with a 360° terrace, floating walnut-soffit roof, warm perimeter coves and central skylight crown.
   - **East Supercar Pavilion**: Separate two-car glass showroom and rooftop helipad with helicopter, balancing the residential wing on the opposite side.

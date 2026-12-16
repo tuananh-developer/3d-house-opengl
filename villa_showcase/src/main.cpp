@@ -16,10 +16,10 @@ using namespace aurelia;
 
 // Smooth damped camera state
 float camYaw = 35.0f, camPitch = 21.0f, camDist = 48.0f;
-float targetX = 0.0f, targetY = 3.6f, targetZ = 1.8f;
+float targetX = 0.9f, targetY = 3.8f, targetZ = 1.8f;
 
 float goalYaw = 35.0f, goalPitch = 21.0f, goalDist = 48.0f;
-float goalTargetX = 0.0f, goalTargetY = 3.6f, goalTargetZ = 1.8f;
+float goalTargetX = 0.9f, goalTargetY = 3.8f, goalTargetZ = 1.8f;
 
 int mouseX = 0, mouseY = 0;
 bool orbiting = false;
@@ -254,7 +254,7 @@ void setCameraPreset(int id) {
     switch (id) {
         case 1:  // Hero 3/4 Billionaire Estate View
             goalYaw = 35.0f; goalPitch = 21.0f; goalDist = 48.0f;
-            goalTargetX = 0.0f; goalTargetY = 3.6f; goalTargetZ = 1.8f;
+            goalTargetX = 0.9f; goalTargetY = 3.8f; goalTargetZ = 1.8f;
             break;
         case 2:  // Infinity Pool, Cabana & Fire-Bowls
             goalYaw = -34.0f; goalPitch = 19.0f; goalDist = 24.0f;
@@ -270,7 +270,7 @@ void setCameraPreset(int id) {
             break;
         case 5:  // Aerial Bird's-Eye Estate Overview
             goalYaw = 28.0f; goalPitch = 48.0f; goalDist = 58.5f;
-            goalTargetX = 0.0f; goalTargetY = 2.0f; goalTargetZ = 1.0f;
+            goalTargetX = 0.9f; goalTargetY = 2.0f; goalTargetZ = 1.0f;
             break;
         case 6:  // Rear Loggia & Sunken Fire-Pit Lounge
             goalYaw = 152.0f; goalPitch = 19.0f; goalDist = 28.0f;
@@ -300,8 +300,8 @@ void updateIdle() {
         goalYaw += dt * 11.0f;
         goalPitch = 20.0f + 6.5f * std::sin(animTime * 0.32f);
         goalDist = 44.0f + 7.5f * std::cos(animTime * 0.22f);
-        goalTargetX = 0.0f;
-        goalTargetY = 3.4f;
+        goalTargetX = 0.9f;
+        goalTargetY = 3.6f;
         goalTargetZ = 1.2f;
     }
 
