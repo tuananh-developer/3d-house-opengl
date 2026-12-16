@@ -614,7 +614,6 @@ void drawGardenAccents(const RenderContext& ctx) {
 }
 
 void drawTreesAndShrubs(const RenderContext& ctx) {
-    drawPalm(ctx, -18.5f, 2.8f, 1.22f);
     drawPalm(ctx, 19.2f, 2.0f, 1.24f);
     drawPalm(ctx, -19.2f, 16.2f, 1.05f);
     drawPalm(ctx, 19.2f, 15.2f, 1.05f);
@@ -628,7 +627,7 @@ void drawTreesAndShrubs(const RenderContext& ctx) {
     drawCypress(ctx, 19.6f, -14.6f, 1.32f);
     drawCypress(ctx, 19.5f, -5.8f, 1.18f);
 
-    drawCanopyTree(ctx, -16.2f, -6.5f, 1.38f);
+    drawCanopyTree(ctx, -15.5f, -9.3f, 1.30f);
     drawCanopyTree(ctx, 17.8f, -8.8f, 1.28f);
     drawCanopyTree(ctx, -19.8f, 7.8f, 1.05f);
 
