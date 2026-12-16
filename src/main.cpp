@@ -122,6 +122,7 @@ void applyWorldLighting() {
 
     glEnable(GL_LIGHTING);
     glEnable(GL_LIGHT0);
+    glEnable(GL_LIGHT1);
 
     // Set the light after the view transform so its position remains fixed
     // in world space instead of following the camera.
