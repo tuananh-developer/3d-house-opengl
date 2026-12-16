@@ -651,13 +651,164 @@ void drawKoiPondOpaque(const RenderContext& ctx) {
     }
 }
 
+void drawKoiBody(const RenderContext& ctx, float r, float g, float b) {
+    constexpr float rx[] = {-0.82f, -0.68f, -0.47f, -0.20f, 0.08f, 0.32f, 0.52f, 0.67f};
+    constexpr float ry[] = { 0.01f,  0.075f, 0.145f, 0.190f, 0.205f, 0.180f, 0.120f, 0.018f};
+    constexpr float rz[] = { 0.015f, 0.105f, 0.195f, 0.265f, 0.290f, 0.255f, 0.170f, 0.022f};
+    constexpr int sides = 28;
+    setMaterial(ctx, r, g, b, 82.0f);
+    for (int j = 0; j < 7; ++j) {
+        glBegin(GL_QUAD_STRIP);
+        for (int k = 0; k <= sides; ++k) {
+            const float a = 2.0f * PI * static_cast<float>(k) / sides;
+            const float cs = std::cos(a), sn = std::sin(a);
+            for (int end = 0; end < 2; ++end) {
+                const int n = j + end;
+                const float ny = cs / std::max(0.015f, ry[n]);
+                const float nz = sn / std::max(0.015f, rz[n]);
+                const float inv = 1.0f / std::sqrt(ny * ny + nz * nz);
+                glNormal3f(0.0f, ny * inv, nz * inv);
+                glVertex3f(rx[n], ry[n] * cs, rz[n] * sn);
+            }
+        }
+        glEnd();
+    }
+}
+
+void drawKoiTail(const RenderContext& ctx, float phase) {
+    glPushMatrix();
+    glTranslatef(-0.73f, 0.0f, 0.0f);
+    glRotatef(std::sin(phase) * 23.0f, 0.0f, 1.0f, 0.0f);
+    setMaterial(ctx, 0.91f, 0.76f, 0.59f, 42.0f);
+    glBegin(GL_TRIANGLES);
+    glNormal3f(0.0f, 0.0f, 1.0f);
+    glVertex3f(0.04f, 0.0f, 0.0f);
+    glVertex3f(-0.40f, 0.31f, 0.0f);
+    glVertex3f(-0.31f, 0.025f, 0.11f);
+    glVertex3f(0.04f, 0.0f, 0.0f);
+    glVertex3f(-0.31f, -0.025f, -0.11f);
+    glVertex3f(-0.40f, -0.31f, 0.0f);
+    glVertex3f(0.04f, 0.0f, 0.0f);
+    glVertex3f(-0.31f, 0.025f, 0.11f);
+    glVertex3f(-0.31f, -0.025f, -0.11f);
+    glEnd();
+    for (int i = -2; i <= 2; ++i)
+        line3(ctx, {0.0f, 0.0f, 0.0f}, {-0.37f, i * 0.105f, i * 0.012f},
+              1.0f, 0.76f, 0.61f, 0.43f);
+    glPopMatrix();
+}
+
+void drawKoiFish(const RenderContext& ctx, int variety, float scale, float phase) {
+    const float finPhase = phase * 8.5f;
+    glPushMatrix();
+    glScalef(scale, scale, scale);
+    drawKoiTail(ctx, finPhase);
+
+    float r = 0.93f, g = 0.88f, b = 0.74f;
+    if (variety == 2) { r = 0.12f; g = 0.14f; b = 0.13f; }
+    if (variety == 3) { r = 0.78f; g = 0.48f; b = 0.12f; }
+    drawKoiBody(ctx, r, g, b);
+
+    // Low dorsal fin with fine rays.
+    setMaterial(ctx, 0.88f, 0.76f, 0.60f, 42.0f);
+    glBegin(GL_TRIANGLES);
+    glNormal3f(0.0f, 0.0f, 1.0f);
+    glVertex3f(-0.34f, 0.145f, 0.0f);
+    glVertex3f(-0.10f, 0.345f, 0.0f);
+    glVertex3f(0.17f, 0.185f, 0.0f);
+    glEnd();
+    for (int i = 0; i < 4; ++i) {
+        const float x = -0.28f + i * 0.13f;
+        line3(ctx, {x, 0.17f, 0.0f}, {x + 0.07f, 0.29f - std::abs(x) * 0.18f, 0.0f},
+              1.0f, 0.73f, 0.61f, 0.48f);
+    }
+
+    // Pectoral fins flap independently with the tail cadence.
+    for (int side : {-1, 1}) {
+        glPushMatrix();
+        glTranslatef(0.02f, -0.015f, side * 0.205f);
+        glRotatef(std::sin(finPhase * 0.72f + side) * 16.0f, 1.0f, 0.0f, 0.0f);
+        setMaterial(ctx, 0.82f, 0.70f, 0.55f, 38.0f);
+        glBegin(GL_TRIANGLES);
+        glNormal3f(0.0f, 1.0f, 0.0f);
+        glVertex3f(0.16f, 0.015f, 0.0f);
+        glVertex3f(-0.35f, -0.075f, side * 0.37f);
+        glVertex3f(-0.23f, -0.12f, side * 0.06f);
+        glEnd();
+        glPopMatrix();
+    }
+
+    // Kohaku: ivory body with two hi patches.
+    if (variety == 0) {
+        sphere(ctx, 0.40f, 0.105f, 0.0f, 0.20f, 0.075f, 0.17f, 0.86f, 0.25f, 0.10f, 50.0f);
+        sphere(ctx, -0.13f, 0.165f, 0.0f, 0.23f, 0.045f, 0.20f, 0.90f, 0.29f, 0.12f, 48.0f);
+    } else if (variety == 1) { // Sanke: hi plates and a sumi speck.
+        sphere(ctx, 0.30f, 0.145f, 0.0f, 0.18f, 0.045f, 0.20f, 0.89f, 0.28f, 0.10f, 48.0f);
+        sphere(ctx, -0.28f, 0.145f, 0.035f, 0.20f, 0.045f, 0.21f, 0.88f, 0.25f, 0.09f, 48.0f);
+        sphere(ctx, -0.02f, 0.174f, -0.17f, 0.085f, 0.035f, 0.075f, 0.08f, 0.09f, 0.08f, 42.0f);
+    } else if (variety == 2) { // Showa: dark base, ivory and red plates.
+        sphere(ctx, 0.34f, 0.135f, 0.0f, 0.19f, 0.06f, 0.18f, 0.91f, 0.85f, 0.70f, 50.0f);
+        sphere(ctx, -0.15f, 0.155f, 0.015f, 0.22f, 0.055f, 0.20f, 0.85f, 0.24f, 0.09f, 48.0f);
+        sphere(ctx, -0.46f, 0.095f, -0.03f, 0.105f, 0.04f, 0.12f, 0.91f, 0.86f, 0.72f, 46.0f);
+    } else if (variety == 3) { // Metallic Yamabuki Ogon.
+        sphere(ctx, 0.38f, 0.13f, 0.0f, 0.10f, 0.025f, 0.12f, 0.96f, 0.75f, 0.30f, 110.0f);
+    } else { // Tancho: solitary crimson head disc.
+        sphere(ctx, 0.26f, 0.165f, 0.0f, 0.13f, 0.045f, 0.13f, 0.78f, 0.12f, 0.08f, 65.0f);
+    }
+
+    // Eyes, glints, mouth and short barbels.
+    for (int side : {-1, 1}) {
+        sphere(ctx, 0.535f, 0.055f, side * 0.145f, 0.052f, 0.052f, 0.035f,
+               0.045f, 0.035f, 0.026f, 45.0f);
+        sphere(ctx, 0.548f, 0.071f, side * 0.166f, 0.014f, 0.014f, 0.009f,
+               0.98f, 0.91f, 0.74f, 85.0f);
+        line3(ctx, {0.57f, -0.035f, side * 0.075f},
+              {0.68f, -0.055f, side * 0.15f}, 1.2f, 0.54f, 0.39f, 0.27f);
+    }
+    sphere(ctx, 0.655f, -0.015f, 0.0f, 0.055f, 0.025f, 0.07f,
+           0.32f, 0.22f, 0.16f, 35.0f);
+    glPopMatrix();
+}
+
 void drawKoiPondWaterAndFish(const RenderContext& ctx) {
     if (ctx.shadowPass) return;
     const auto& tex = getTextures();
-    constexpr float cx = -14.70f;
-    constexpr float cz = -10.30f;
-    const float drift = std::fmod(ctx.timeSec * 0.035f, 1.0f);
+    constexpr float cx = -14.70f, cz = -10.30f;
+    constexpr float offsets[5] = {0.1f, 1.8f, 3.3f, 4.55f, 5.4f};
+    constexpr float scales[5] = {1.08f, 0.91f, 1.00f, 0.86f, 0.96f};
 
+    // Bigger koi swim at different speeds on distinct elliptical lanes.
+    for (int i = 0; i < 5; ++i) {
+        const float speed = 0.43f + 0.035f * static_cast<float>(i % 3);
+        const float phase = ctx.timeSec * speed + offsets[i];
+        const float rx = 2.08f - 0.16f * static_cast<float>(i % 2);
+        const float rz = 1.34f - 0.12f * static_cast<float>(i % 3);
+        const float x = cx + std::cos(phase) * rx;
+        const float z = cz + std::sin(phase * 0.91f + i * 0.13f) * rz;
+        const float dx = -std::sin(phase) * rx * speed;
+        const float dz = std::cos(phase * 0.91f + i * 0.13f) * rz * 0.91f * speed;
+        const float heading = std::atan2(dz, dx) * 180.0f / PI;
+        glPushMatrix();
+        glTranslatef(x, 0.365f + std::sin(ctx.timeSec * 1.65f + i) * 0.018f, z);
+        glRotatef(heading, 0.0f, 1.0f, 0.0f);
+        drawKoiFish(ctx, i, scales[i], phase);
+        glPopMatrix();
+    }
+
+    // Soft wake rings trail the fish.
+    for (int i = 0; i < 3; ++i) {
+        const float phase = ctx.timeSec * (0.43f + 0.035f * static_cast<float>(i % 3)) + offsets[i];
+        const float rx = 2.08f - 0.16f * static_cast<float>(i % 2);
+        const float rz = 1.34f - 0.12f * static_cast<float>(i % 3);
+        const float x = cx + std::cos(phase) * rx;
+        const float z = cz + std::sin(phase * 0.91f + i * 0.13f) * rz;
+        const float pulse = 0.5f + 0.5f * std::sin(ctx.timeSec * 2.2f + i * 1.8f);
+        torusRing(ctx, x - 0.25f, 0.418f, z, 0.012f, 0.18f + pulse * 0.055f,
+                  0.24f, 0.62f, 0.64f, 8, 24, 70.0f);
+    }
+
+    // Transparent moving caustics over the fish make them read as submerged.
+    const float drift = std::fmod(ctx.timeSec * 0.055f, 1.0f);
     glEnable(GL_BLEND);
     glBlendFunc(GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA);
     glDepthMask(GL_FALSE);
@@ -666,49 +817,9 @@ void drawKoiPondWaterAndFish(const RenderContext& ctx) {
                  {cx + 3.43f, 0.415f, cz - 2.38f},
                  {cx + 3.43f, 0.415f, cz + 2.38f},
                  {cx - 3.43f, 0.415f, cz + 2.38f},
-                 0.0f, 1.0f, 0.0f, 0.10f, 0.47f, 0.51f, 112.0f, 0.55f);
+                 0.0f, 1.0f, 0.0f, 0.10f, 0.47f, 0.51f, 112.0f, 0.36f);
     glDepthMask(GL_TRUE);
     glDisable(GL_BLEND);
-
-    // Five hand-built koi with orange, ivory and sumi markings, each on its own swim path.
-    for (int i = 0; i < 5; ++i) {
-        const float phase = ctx.timeSec * (0.33f + 0.035f * (i % 3)) + i * 1.42f;
-        const float rx = 2.15f - 0.22f * (i % 2);
-        const float rz = 1.45f - 0.15f * (i % 3);
-        const float fishX = cx + std::cos(phase) * rx;
-        const float fishZ = cz + std::sin(phase * 0.88f + i * 0.21f) * rz;
-        const float dx = -std::sin(phase) * rx;
-        const float dz = std::cos(phase * 0.88f + i * 0.21f) * rz * 0.88f;
-        const float heading = std::atan2(dz, dx) * 180.0f / PI;
-        const float swim = std::sin(ctx.timeSec * 5.0f + i * 1.8f) * 0.04f;
-        const bool whiteKoi = (i % 2 == 0);
-
-        glPushMatrix();
-        glTranslatef(fishX, 0.30f + swim * 0.25f, fishZ);
-        glRotatef(heading, 0.0f, 1.0f, 0.0f);
-        triangle(ctx, {-0.38f, 0.0f, 0.0f}, {-0.78f, 0.12f + swim, 0.28f},
-                 {-0.78f, -0.04f - swim, -0.28f}, 0.0f, 1.0f, 0.0f,
-                 whiteKoi ? 0.95f : 0.90f, whiteKoi ? 0.83f : 0.31f, 0.22f);
-        triangle(ctx, {0.04f, 0.0f, 0.0f}, {-0.12f, -0.08f, 0.34f},
-                 {0.27f, -0.04f, 0.24f}, 0.0f, 1.0f, 0.0f, 0.92f, 0.78f, 0.54f);
-        triangle(ctx, {0.04f, 0.0f, 0.0f}, {0.27f, -0.04f, -0.24f},
-                 {-0.12f, -0.08f, -0.34f}, 0.0f, 1.0f, 0.0f, 0.92f, 0.78f, 0.54f);
-        sphere(ctx, 0.0f, 0.0f, 0.0f, 0.52f, 0.14f, 0.23f,
-               0.94f, whiteKoi ? 0.91f : 0.48f, whiteKoi ? 0.82f : 0.17f, 58.0f);
-        sphere(ctx, 0.34f, 0.012f, 0.0f, 0.22f, 0.115f, 0.20f,
-               0.96f, whiteKoi ? 0.88f : 0.39f, whiteKoi ? 0.76f : 0.13f, 48.0f);
-        if (whiteKoi) {
-            sphere(ctx, 0.04f, 0.105f, 0.015f, 0.22f, 0.042f, 0.17f, 0.86f, 0.29f, 0.12f, 45.0f);
-            sphere(ctx, -0.25f, 0.10f, -0.045f, 0.13f, 0.035f, 0.12f, 0.88f, 0.30f, 0.13f, 42.0f);
-        } else {
-            sphere(ctx, -0.10f, 0.105f, 0.025f, 0.14f, 0.035f, 0.15f, 0.96f, 0.90f, 0.76f, 48.0f);
-            sphere(ctx, 0.30f, 0.095f, -0.015f, 0.09f, 0.030f, 0.12f, 0.95f, 0.91f, 0.78f, 48.0f);
-            sphere(ctx, -0.30f, 0.085f, 0.04f, 0.075f, 0.03f, 0.09f, 0.07f, 0.08f, 0.07f, 38.0f);
-        }
-        sphere(ctx, 0.43f, 0.07f, 0.14f, 0.035f, 0.035f, 0.035f, 0.035f, 0.035f, 0.035f, 24.0f);
-        sphere(ctx, 0.43f, 0.07f, -0.14f, 0.035f, 0.035f, 0.035f, 0.035f, 0.035f, 0.035f, 24.0f);
-        glPopMatrix();
-    }
 }
 
 void drawGardenAccents(const RenderContext& ctx) {

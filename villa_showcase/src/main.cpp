@@ -281,8 +281,8 @@ void setCameraPreset(int id) {
             goalTargetX = -4.8f; goalTargetY = 2.4f; goalTargetZ = 1.8f;
             break;
         case 8:  // Japanese Koi Courtyard & Moving Fish
-            goalYaw = 78.0f; goalPitch = 23.0f; goalDist = 7.4f;
-            goalTargetX = -14.70f; goalTargetY = 0.36f; goalTargetZ = -10.30f;
+            goalYaw = 68.0f; goalPitch = 31.0f; goalDist = 7.6f;
+            goalTargetX = -14.70f; goalTargetY = 0.39f; goalTargetZ = -10.30f;
             break;
         case 9:  // West Pavilion Conservatory & Guest Suite
             goalYaw = 4.0f; goalPitch = 16.0f; goalDist = 10.8f;
