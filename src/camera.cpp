@@ -15,12 +15,14 @@ constexpr float kMaximumDistance = 42.0F;
 }  // namespace
 
 void Camera::reset() {
-    azimuth_ = 42.0F;
-    elevation_ = 25.0F;
+    // Start from the front-right so the entrance and landscaped approach
+    // are visible immediately when the showcase opens.
+    azimuth_ = 142.0F;
+    elevation_ = 24.0F;
     distance_ = kDefaultDistance;
     targetX_ = 0.0F;
-    targetY_ = 2.2F;
-    targetZ_ = 0.0F;
+    targetY_ = 3.0F;
+    targetZ_ = -0.8F;
 }
 
 void Camera::orbit(float deltaX, float deltaY) {
