@@ -815,7 +815,7 @@ void drawWestResidentialWing(const RenderContext& ctx) {
         box(ctx, px, 8.00f, -6.10f, 0.055f, 0.90f, 0.055f, 0.14f, 0.13f, 0.12f, 82);
     }
     for (int i = 0; i <= 14; ++i) {
-        float pz = -5.55f + i * 0.78f;
+        float pz = -5.95f + i * 0.77f;
         box(ctx, -19.48f, 8.00f, pz, 0.055f, 0.90f, 0.055f, 0.14f, 0.13f, 0.12f, 82);
     }
     for (float px : {-18.35f, -10.75f}) {
