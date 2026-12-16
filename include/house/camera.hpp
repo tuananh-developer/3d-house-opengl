@@ -18,7 +18,7 @@ public:
     }
 
 private:
-    float azimuth_ = 142.0F;
+    float azimuth_ = 138.0F;
     float elevation_ = 24.0F;
     float distance_ = kDefaultDistance;
     float targetX_ = 0.0F;
