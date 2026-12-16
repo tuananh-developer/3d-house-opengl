@@ -25,7 +25,7 @@ void slab(float x,float y,float z,float w,float d,float h,float r,float g,float 
     box(x,y,z,w,h,d,r,g,b);
 }
 void cylinder(float x,float y,float z,float radius,float height,float r,float g,float b) {
-    glPushMatrix(); glTranslatef(x,y,z); material(r,g,b,18);
+    glPushMatrix(); glTranslatef(x,y,z); glRotatef(-90.f,1.f,0.f,0.f); material(r,g,b,18);
     GLUquadric* q=gluNewQuadric(); gluCylinder(q,radius,radius,height,18,2);
     gluDisk(q,0,radius,18,1); glTranslatef(0,0,height); gluDisk(q,0,radius,18,1);
     gluDeleteQuadric(q); glPopMatrix();
