@@ -11,7 +11,7 @@ A standalone C++ / OpenGL architectural visualization of a 3-storey billionaire 
 - **Supercar Gallery & Private Rooftop Helipad**: Glass-framed showroom wing housing two sculpted supercars (midnight sapphire GT & rosso exotic coupe) on turntable pads, crowned by an octagonal illuminated helipad (`H`) with pulsing perimeter beacons and a twin-turbine helicopter with rotating blades.
 - **Two-Tier Resort Infinity Pool & Cabana**: Animated 3D rippling water surface spilling over a wet-edge infinity wall into a catch basin, corner flickering stone fire-bowls, elevated jacuzzi spa, cascading slate waterfall, 4-post draped cabana daybed, and sun loungers.
 - **Three Atmospheric Modes (`D`) + Planar Ground Shadows**: Daylight, Golden Hour Sunset, and Starlit Evening with twinkling stars, moon corona, atmospheric distance fog (`GL_FOG`), and stencil-buffered real-time ground shadows.
-- **Silky Damped Camera (`1`–`7`, `C`)**: Seven curated viewpoints (Hero Estate, Pool & Cabana, Grand Atrium, Helipad & Supercars, Aerial Overview, Rear Fire-Pit Lounge, Interior Salon Close-Up) plus a hands-free cinematic drone tour.
+- **Silky Damped Camera (`1`–`7`, `C`)**: Seven curated viewpoints plus a 34-second director-led camera sequence. The cinematic tour eases between eight compositions (estate hero, arrival court, infinity pool, grand atrium, motor gallery, aerial masterplan, rear loggia, and a blue-hour finale), stages daylight / golden-hour / evening lighting, pauses briefly on each composition, and displays a shot title and progress slate. Press `C` again or move the camera to take manual control.
 
 ## Build & Run
 

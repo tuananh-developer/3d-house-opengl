@@ -35,6 +35,45 @@ int lastTickMs = 0;
 float animTime = 0.0f;
 int windowW = 1440, windowH = 960;
 
+struct CameraShot {
+    const char* title;
+    float yaw;
+    float pitch;
+    float distance;
+    float targetX;
+    float targetY;
+    float targetZ;
+    LightingMode lighting;
+};
+
+// A directed architectural film sequence: each shot has a distinct subject,
+// and the final shot returns to the estate in its blue-hour lighting.
+constexpr CameraShot kCinematicShots[] = {
+    {"THE ESTATE",       35.0f, 21.0f, 46.0f,  0.00f, 3.60f,  1.80f, LightingMode::Daylight},
+    {"GRAND ARRIVAL",     2.0f, 13.0f, 24.5f,  0.35f, 4.20f,  3.20f, LightingMode::Daylight},
+    {"INFINITY POOL",   -34.0f, 19.0f, 23.0f, -11.50f, 1.40f, 10.50f, LightingMode::Sunset},
+    {"GRAND ATRIUM",    -16.0f, 11.0f, 14.5f,  -4.20f, 2.40f,  1.80f, LightingMode::Sunset},
+    {"MOTOR GALLERY",    48.0f, 22.0f, 22.0f,  13.80f, 3.80f,  0.80f, LightingMode::Sunset},
+    {"AERIAL MASTERPLAN",28.0f, 48.0f, 56.0f,   0.00f, 2.00f,  1.00f, LightingMode::Evening},
+    {"REAR LOGGIA",     152.0f, 19.0f, 27.0f,   0.00f, 2.60f, -7.50f, LightingMode::Evening},
+    {"BLUE-HOUR FINALE", 35.0f, 21.0f, 46.0f,   0.00f, 3.60f,  1.80f, LightingMode::Evening}
+};
+constexpr int kCinematicShotCount =
+    static_cast<int>(sizeof(kCinematicShots) / sizeof(kCinematicShots[0]));
+constexpr float kTourSegmentDuration = 4.8f;
+constexpr float kTourTravelDuration = 3.45f;
+float cinematicElapsed = 0.0f;
+int activeTourShot = 0;
+
+void applyCameraShot(const CameraShot& shot) {
+    goalYaw = shot.yaw;
+    goalPitch = shot.pitch;
+    goalDist = shot.distance;
+    goalTargetX = shot.targetX;
+    goalTargetY = shot.targetY;
+    goalTargetZ = shot.targetZ;
+}
+
 struct SunConfig {
     float pos[4];
     float keyDiffuse[4];
@@ -202,6 +241,9 @@ void drawHud() {
     glMatrixMode(GL_MODELVIEW);
     glPushMatrix();
     glLoadIdentity();
+    // Keep the editorial overlay aligned at any window size.
+    glScalef(static_cast<float>(windowW) / 1280.0f,
+             static_cast<float>(windowH) / 850.0f, 1.0f);
 
     // Sleek translucent top header pill
     glColor4f(0.04f, 0.06f, 0.11f, 0.62f);
@@ -238,6 +280,37 @@ void drawHud() {
     glColor3f(0.84f, 0.87f, 0.92f);
     drawBitmapText(30, 25, GLUT_BITMAP_8_BY_13,
                    "LEFT DRAG: ORBIT   RIGHT DRAG / ARROWS: PAN   WHEEL: ZOOM   V: WIREFRAME   R: RESET   Q: QUIT");
+
+    if (cinematicTour) {
+        // Director's slate: current chapter, shot number and tour progress.
+        glColor4f(0.035f, 0.055f, 0.095f, 0.78f);
+        glBegin(GL_QUADS);
+        glVertex2f(372, 56); glVertex2f(908, 56);
+        glVertex2f(908, 132); glVertex2f(372, 132);
+        glEnd();
+
+        char shotLabel[96];
+        std::snprintf(shotLabel, sizeof(shotLabel), "AURELIA FILM  /  SHOT %02d OF %02d",
+                      std::min(activeTourShot + 1, kCinematicShotCount), kCinematicShotCount);
+        glColor3f(0.78f, 0.83f, 0.90f);
+        drawBitmapText(394, 111, GLUT_BITMAP_8_BY_13, shotLabel);
+        glColor3f(0.98f, 0.83f, 0.56f);
+        drawBitmapText(394, 87, GLUT_BITMAP_HELVETICA_18,
+                       kCinematicShots[std::clamp(activeTourShot, 0, kCinematicShotCount - 1)].title);
+
+        const float progress = clamp01(cinematicElapsed /
+            (kTourSegmentDuration * static_cast<float>(kCinematicShotCount - 1)));
+        glColor4f(0.22f, 0.27f, 0.34f, 0.95f);
+        glBegin(GL_QUADS);
+        glVertex2f(394, 68); glVertex2f(886, 68);
+        glVertex2f(886, 72); glVertex2f(394, 72);
+        glEnd();
+        glColor3f(0.88f, 0.68f, 0.36f);
+        glBegin(GL_QUADS);
+        glVertex2f(394, 68); glVertex2f(394 + 492.0f * progress, 68);
+        glVertex2f(394 + 492.0f * progress, 72); glVertex2f(394, 72);
+        glEnd();
+    }
 
     glPopMatrix();
     glMatrixMode(GL_PROJECTION);
@@ -296,13 +369,35 @@ void updateIdle() {
         gCtx.timeSec = animTime;
     }
 
-    if (cinematicTour) {
-        goalYaw += dt * 11.0f;
-        goalPitch = 20.0f + 6.5f * std::sin(animTime * 0.32f);
-        goalDist = 42.0f + 7.0f * std::cos(animTime * 0.22f);
-        goalTargetX = 0.0f;
-        goalTargetY = 3.4f;
-        goalTargetZ = 1.2f;
+    if (cinematicTour && !paused) {
+        cinematicElapsed += dt;
+        const int segment = static_cast<int>(cinematicElapsed / kTourSegmentDuration);
+
+        if (segment >= kCinematicShotCount - 1) {
+            // Land precisely on the final hero composition before ending.
+            activeTourShot = kCinematicShotCount - 1;
+            applyCameraShot(kCinematicShots[activeTourShot]);
+            cinematicTour = false;
+        } else {
+            const float segmentTime = cinematicElapsed -
+                static_cast<float>(segment) * kTourSegmentDuration;
+            const float travel = smoothstep(clamp01(segmentTime / kTourTravelDuration));
+            const CameraShot& from = kCinematicShots[segment];
+            const CameraShot& to = kCinematicShots[segment + 1];
+
+            if (activeTourShot != segment) {
+                activeTourShot = segment;
+                gCtx.mode = from.lighting;
+            }
+
+            // Ease into each composition, then hold it long enough to read.
+            goalYaw = lerp(from.yaw, to.yaw, travel);
+            goalPitch = lerp(from.pitch, to.pitch, travel);
+            goalDist = lerp(from.distance, to.distance, travel);
+            goalTargetX = lerp(from.targetX, to.targetX, travel);
+            goalTargetY = lerp(from.targetY, to.targetY, travel);
+            goalTargetZ = lerp(from.targetZ, to.targetZ, travel);
+        }
     }
 
     // Exponential smoothing for silky camera interpolation
@@ -420,7 +515,15 @@ void keyboard(unsigned char key, int, int) {
     }
     if (key == 'v' || key == 'V') gCtx.wireframe = !gCtx.wireframe;
     if (key == 't' || key == 'T') gCtx.texturesEnabled = !gCtx.texturesEnabled;
-    if (key == 'c' || key == 'C') cinematicTour = !cinematicTour;
+    if (key == 'c' || key == 'C') {
+        cinematicTour = !cinematicTour;
+        if (cinematicTour) {
+            cinematicElapsed = 0.0f;
+            activeTourShot = 0;
+            gCtx.mode = kCinematicShots[0].lighting;
+            applyCameraShot(kCinematicShots[0]);
+        }
+    }
     if (key == 'h' || key == 'H') showHud = !showHud;
     if (key == ' ') paused = !paused;
     if (key == 'r' || key == 'R') setCameraPreset(1);
