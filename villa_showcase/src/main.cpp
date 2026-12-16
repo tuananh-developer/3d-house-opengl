@@ -10,7 +10,7 @@ constexpr float PI = 3.14159265358979323846f;
 float cameraYaw = 36.0f, cameraPitch = 22.0f, cameraDistance = 42.0f;
 float targetY = 3.1f;
 int mouseX = 0, mouseY = 0;
-bool orbiting = false, nightScene = true, wireframe = false;
+bool orbiting = false, nightScene = false, wireframe = false;
 
 struct V3 { float x,y,z; };
 
@@ -395,11 +395,138 @@ void garden() {
     for(float x : {-6.6f,-3.5f,3.5f,6.7f})
         glowSphere(x,0.82f,5.22f,0.10f,1.0f,0.70f,0.38f);
 }
+
+void skyCloud(float x,float y,float sx,float sy) {
+    glColor3f(0.97f,0.99f,1.0f);
+    for(int i=0;i<5;i++) {
+        float offset=(i-2)*0.22f*sx;
+        float radius=(i==0||i==4)?0.24f:0.32f;
+        glBegin(GL_TRIANGLE_FAN);
+        glVertex2f(x+offset,y);
+        for(int j=0;j<=24;j++) {
+            float a=2.0f*PI*j/24.0f;
+            glVertex2f(x+offset+std::cos(a)*radius*sx,
+                       y+std::sin(a)*radius*sy);
+        }
+        glEnd();
+    }
+}
+void drawSky() {
+    // Full-screen blue-sky gradient, soft clouds and a warm sun disk.
+    glDisable(GL_LIGHTING);
+    glDisable(GL_DEPTH_TEST);
+    glMatrixMode(GL_PROJECTION); glPushMatrix(); glLoadIdentity();
+    gluOrtho2D(0,1440,0,960);
+    glMatrixMode(GL_MODELVIEW); glPushMatrix(); glLoadIdentity();
+
+    glBegin(GL_QUADS);
+    glColor3f(0.12f,0.48f,0.82f); glVertex2i(0,0); glVertex2i(1440,0);
+    glColor3f(0.22f,0.68f,0.94f); glVertex2i(1440,960); glVertex2i(0,960);
+    glEnd();
+
+    // A subtle turquoise band near the horizon gives the garden more depth.
+    glBegin(GL_QUADS);
+    glColor3f(0.42f,0.78f,0.91f); glVertex2i(0,0); glVertex2i(1440,0);
+    glColor3f(0.27f,0.67f,0.86f); glVertex2i(1440,270); glVertex2i(0,270);
+    glEnd();
+
+    // Distant landscape silhouettes.
+    glColor3f(0.24f,0.56f,0.40f);
+    glBegin(GL_TRIANGLE_STRIP);
+    for(int i=0;i<=24;i++) {
+        float x=i*60.0f;
+        float y=150.0f+34.0f*std::sin(i*0.62f)+18.0f*std::sin(i*1.7f);
+        glVertex2f(x,y); glVertex2f(x,0);
+    }
+    glEnd();
+
+    // Sun disc and halo.
+    glColor4f(1.0f,0.82f,0.43f,0.12f);
+    glBegin(GL_TRIANGLE_FAN);
+    glVertex2f(1170,735);
+    for(int i=0;i<=64;i++) {
+        float a=2.0f*PI*i/64.0f;
+        glVertex2f(1170+105*std::cos(a),735+105*std::sin(a));
+    }
+    glEnd();
+    glColor3f(1.0f,0.91f,0.67f);
+    glBegin(GL_TRIANGLE_FAN);
+    glVertex2f(1170,735);
+    for(int i=0;i<=64;i++) {
+        float a=2.0f*PI*i/64.0f;
+        glVertex2f(1170+48*std::cos(a),735+48*std::sin(a));
+    }
+    glEnd();
+
+    // Puffy high clouds with a pale blue shadow underside.
+    glColor3f(0.86f,0.94f,0.98f);
+    skyCloud(255,760,1.45f,0.95f);
+    skyCloud(625,835,1.10f,0.72f);
+    skyCloud(1030,620,1.22f,0.82f);
+    glColor3f(0.70f,0.85f,0.93f);
+    skyCloud(255,735,1.22f,0.40f);
+    skyCloud(625,812,0.95f,0.35f);
+    skyCloud(1030,592,1.05f,0.34f);
+
+    glPopMatrix();
+    glMatrixMode(GL_PROJECTION); glPopMatrix();
+    glMatrixMode(GL_MODELVIEW);
+    glEnable(GL_DEPTH_TEST);
+    glEnable(GL_LIGHTING);
+}
+void flower(float x,float z,float r,float g,float b,float scale=1.0f) {
+    // Stem, five rounded petals and a contrasting pollen centre.
+    cylinder(x,0.0f,z,0.024f*scale,0.62f*scale,0.12f,0.38f,0.17f,10);
+    const float headY=0.66f*scale;
+    for(int i=0;i<5;i++) {
+        float a=2.0f*PI*i/5.0f;
+        sphere(x+std::cos(a)*0.12f*scale,headY,z+std::sin(a)*0.12f*scale,
+               0.105f*scale,0.075f*scale,0.105f*scale,r,g,b,34);
+    }
+    sphere(x,headY,z,0.073f*scale,0.073f*scale,0.073f*scale,1.0f,0.78f,0.18f,45);
+}
+void colourfulFlowerBeds() {
+    const float colours[][3]={
+        {0.95f,0.22f,0.38f},{0.95f,0.58f,0.12f},{0.68f,0.34f,0.88f},
+        {0.98f,0.76f,0.84f},{0.98f,0.92f,0.62f},{0.20f,0.62f,0.92f}
+    };
+    // Bright planting ribbons frame the driveway and pool without hiding the façade.
+    for(int row=0;row<2;row++) {
+        float z=7.9f+row*1.15f;
+        for(int i=0;i<19;i++) {
+            float x=-15.0f+i*1.65f+(row%2)*0.55f;
+            if(x>-3.0f && x<2.0f) continue; // Keep the entrance stair clear.
+            const float* c=colours[(i+row*2)%6];
+            flower(x,z,c[0],c[1],c[2],0.80f+(i%3)*0.08f);
+        }
+    }
+    // Coloured flowers and low groundcover along both pool edges.
+    for(int i=0;i<18;i++) {
+        float x=-13.0f+i*0.52f;
+        const float* c=colours[i%6];
+        flower(x,13.55f,c[0],c[1],c[2],0.72f);
+        if(i%2==0) flower(x+0.25f,6.05f,c[2],c[0],c[1],0.62f);
+    }
+}
+void lawnAccents() {
+    // Vary the lawn greens with small ornamental planting islands.
+    for(int i=0;i<10;i++) {
+        float x=-15.0f+i*3.2f;
+        float z=-9.0f+(i%2)*3.0f;
+        box(x,-0.105f,z,2.35f,0.035f,1.25f,
+            (i%2)?0.19f:0.16f,(i%2)?0.38f:0.34f,(i%2)?0.15f:0.12f,14);
+        shrub(x,z,0.58f);
+        for(int j=0;j<3;j++)
+            flower(x-0.50f+j*0.50f,z+0.38f,
+                   j==0?0.96f:0.84f,j==1?0.34f:0.24f,j==2?0.90f:0.42f,0.58f);
+    }
+}
+
 void setupLighting() {
     GLfloat ambientNight[]={0.20f,0.21f,0.27f,1.0f};
-    GLfloat ambientDay[]={0.54f,0.56f,0.60f,1.0f};
-    GLfloat keyDiffuse[]={0.95f,0.84f,0.70f,1.0f};
-    GLfloat keyPos[]={-14.0f,20.0f,16.0f,1.0f};
+    GLfloat ambientDay[]={0.72f,0.74f,0.78f,1.0f};
+    GLfloat keyDiffuse[]={1.0f,0.96f,0.86f,1.0f};
+    GLfloat keyPos[]={-10.0f,24.0f,10.0f,1.0f};
     GLfloat fillDiffuse[]={0.26f,0.36f,0.55f,1.0f};
     GLfloat fillPos[]={12.0f,11.0f,-12.0f,1.0f};
     glLightModelfv(GL_LIGHT_MODEL_AMBIENT,nightScene?ambientNight:ambientDay);
@@ -412,11 +539,11 @@ void drawHud() {
     glMatrixMode(GL_MODELVIEW); glPushMatrix(); glLoadIdentity();
     glColor3f(0.96f,0.91f,0.82f);
     glRasterPos2i(26,812);
-    const char* title="AURELIA  /  PRIVATE ESTATE";
+    const char* title=nightScene ? "AURELIA  /  PRIVATE ESTATE  -  EVENING" : "AURELIA  /  PRIVATE ESTATE  -  DAYLIGHT DESIGN";
     for(const char*p=title;*p;++p) glutBitmapCharacter(GLUT_BITMAP_HELVETICA_18,*p);
     glColor3f(0.82f,0.84f,0.88f);
     glRasterPos2i(26,786);
-    const char* controls="LEFT DRAG: ORBIT     WHEEL: ZOOM     D: DAY / NIGHT     V: WIREFRAME     R: RESET     ESC: QUIT";
+    const char* controls="LEFT DRAG: ORBIT     WHEEL: ZOOM     D: DAY / NIGHT     V: WIREFRAME     R: RESET     Q: QUIT";
     for(const char*p=controls;*p;++p) glutBitmapCharacter(GLUT_BITMAP_8_BY_13,*p);
     glPopMatrix(); glMatrixMode(GL_PROJECTION); glPopMatrix(); glMatrixMode(GL_MODELVIEW);
 }
@@ -424,6 +551,8 @@ void display() {
     if(nightScene) glClearColor(0.025f,0.045f,0.10f,1.0f);
     else glClearColor(0.43f,0.64f,0.82f,1.0f);
     glClear(GL_COLOR_BUFFER_BIT|GL_DEPTH_BUFFER_BIT);
+    if(!nightScene) drawSky();
+    glClear(GL_DEPTH_BUFFER_BIT);
     glMatrixMode(GL_MODELVIEW); glLoadIdentity();
     float ya=cameraYaw*PI/180.0f, pi=cameraPitch*PI/180.0f;
     float cx=cameraDistance*std::cos(pi)*std::sin(ya);
@@ -437,6 +566,8 @@ void display() {
     glDisable(GL_CULL_FACE);
     glPolygonMode(GL_FRONT_AND_BACK,wireframe?GL_LINE:GL_FILL);
     garden();
+    lawnAccents();
+    colourfulFlowerBeds();
     mainVilla();
     glPolygonMode(GL_FRONT_AND_BACK,GL_FILL);
     drawHud();
