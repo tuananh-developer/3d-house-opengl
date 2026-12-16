@@ -12,8 +12,6 @@ add_executable(luxury-villa
     src/primitives.cpp
     src/scene_env.cpp
     src/scene_villa.cpp
-    src/stark_environment.cpp
-    src/stark_residence.cpp
 )
 
 if(CMAKE_CXX_COMPILER_ID MATCHES "GNU|Clang")

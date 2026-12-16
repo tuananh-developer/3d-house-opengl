@@ -206,39 +206,6 @@ GLuint makeMarbleTexture() {
     return uploadTextureRGB(S, S, buf);
 }
 
-GLuint makeConcreteTexture() {
-    const int S = 256;
-    std::vector<uint8_t> buf(S * S * 3);
-    for (int y = 0; y < S; ++y) {
-        for (int x = 0; x < S; ++x) {
-            const float u = static_cast<float>(x) / S;
-            const float v = static_cast<float>(y) / S;
-            const float broad = fbm2D(u * 11.0f, v * 9.0f, 4);
-            const float pores = valueNoise2D(u * 88.0f, v * 74.0f);
-            const float formLines = 0.5f + 0.5f * std::sin(v * 170.0f + broad * 5.0f);
-            const float shade = 0.76f + 0.075f * broad + 0.025f * pores + 0.012f * formLines;
-            writePixel(buf, S, x, y, shade * 0.99f, shade, shade * 1.01f);
-        }
-    }
-    return uploadTextureRGB(S, S, buf);
-}
-
-GLuint makeBrushedMetalTexture() {
-    const int S = 256;
-    std::vector<uint8_t> buf(S * S * 3);
-    for (int y = 0; y < S; ++y) {
-        for (int x = 0; x < S; ++x) {
-            const float u = static_cast<float>(x) / S;
-            const float v = static_cast<float>(y) / S;
-            const float grain = valueNoise2D(u * 190.0f, v * 12.0f);
-            const float streak = 0.5f + 0.5f * std::sin(v * 240.0f + grain * 2.0f);
-            const float shade = 0.48f + 0.16f * grain + 0.035f * streak;
-            writePixel(buf, S, x, y, shade * 0.98f, shade, shade * 1.02f);
-        }
-    }
-    return uploadTextureRGB(S, S, buf);
-}
-
 }  // namespace
 
 void initTextures() {
@@ -251,8 +218,6 @@ void initTextures() {
     gTextures.poolTile = makePoolTileTexture();
     gTextures.caustic = makeCausticTexture();
     gTextures.marble = makeMarbleTexture();
-    gTextures.concrete = makeConcreteTexture();
-    gTextures.brushedMetal = makeBrushedMetalTexture();
     gInitialized = true;
 }
 

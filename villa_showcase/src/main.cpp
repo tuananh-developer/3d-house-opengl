@@ -15,11 +15,11 @@ namespace {
 using namespace aurelia;
 
 // Smooth damped camera state
-float camYaw = 12.0f, camPitch = 23.0f, camDist = 56.0f;
-float targetX = 0.0f, targetY = 4.1f, targetZ = 0.0f;
+float camYaw = 35.0f, camPitch = 21.0f, camDist = 46.0f;
+float targetX = 0.0f, targetY = 3.6f, targetZ = 1.8f;
 
-float goalYaw = 12.0f, goalPitch = 23.0f, goalDist = 56.0f;
-float goalTargetX = 0.0f, goalTargetY = 4.1f, goalTargetZ = 0.0f;
+float goalYaw = 35.0f, goalPitch = 21.0f, goalDist = 46.0f;
+float goalTargetX = 0.0f, goalTargetY = 3.6f, goalTargetZ = 1.8f;
 
 int mouseX = 0, mouseY = 0;
 bool orbiting = false;
@@ -34,46 +34,6 @@ bool shadowsEnabled = true;
 int lastTickMs = 0;
 float animTime = 0.0f;
 int windowW = 1440, windowH = 960;
-
-struct CameraShot {
-    const char* title;
-    float yaw;
-    float pitch;
-    float distance;
-    float targetX;
-    float targetY;
-    float targetZ;
-    LightingMode lighting;
-};
-
-// A directed architectural film sequence: each shot has a distinct subject,
-// and the final shot returns to the estate in its blue-hour lighting.
-constexpr CameraShot kCinematicShots[] = {
-    {"PACIFIC APPROACH",  12.0f, 23.0f, 56.0f,  0.0f, 4.1f,  0.0f, LightingMode::Daylight},
-    {"THE CANTILEVER",     0.0f, 15.0f, 31.0f,  0.0f, 5.6f,  4.2f, LightingMode::Daylight},
-    {"STARK WORKSHOP",    42.0f, 12.0f, 22.0f,  4.7f, 2.5f, -0.8f, LightingMode::Daylight},
-    {"INFINITY EDGE",     -8.0f, 19.0f, 26.0f, -8.3f, 1.0f, 11.2f, LightingMode::Sunset},
-    {"ROOFTOP FLIGHT DECK",74.0f, 26.0f, 19.0f,  9.1f,10.0f, -2.8f, LightingMode::Sunset},
-    {"AERIAL MASTERPLAN", 18.0f, 54.0f, 72.0f,  0.0f, 2.8f,  0.0f, LightingMode::Evening},
-    {"THE PACIFIC BLUFF",180.0f, 13.0f, 42.0f,  0.0f,-6.0f,-18.0f, LightingMode::Evening},
-    {"BLUE-HOUR FINALE",  12.0f, 23.0f, 56.0f,  0.0f, 4.1f,  0.0f, LightingMode::Evening}
-};
-constexpr int kCinematicShotCount =
-    static_cast<int>(sizeof(kCinematicShots) / sizeof(kCinematicShots[0]));
-constexpr float kTourSegmentDuration = 4.8f;
-constexpr float kTourTravelDuration = 3.45f;
-float cinematicElapsed = 0.0f;
-int activeTourShot = 0;
-int displayedTourShot = 0;
-
-void applyCameraShot(const CameraShot& shot) {
-    goalYaw = shot.yaw;
-    goalPitch = shot.pitch;
-    goalDist = shot.distance;
-    goalTargetX = shot.targetX;
-    goalTargetY = shot.targetY;
-    goalTargetZ = shot.targetZ;
-}
 
 struct SunConfig {
     float pos[4];
@@ -135,7 +95,7 @@ void setupLighting(const SunConfig& cfg) {
 
     // Light 2: Warm interior chandelier & entry portico glow
     const float warm = gCtx.warmLightStrength();
-    GLfloat warmPos[] = {0.0f, 6.2f, -1.0f, 1.0f};
+    GLfloat warmPos[] = {0.35f, 4.4f, 3.2f, 1.0f};
     GLfloat warmDiff[] = {1.0f * warm, 0.66f * warm, 0.30f * warm, 1.0f};
     glEnable(GL_LIGHT2);
     glLightfv(GL_LIGHT2, GL_DIFFUSE, warmDiff);
@@ -147,7 +107,7 @@ void setupLighting(const SunConfig& cfg) {
     // Light 3: Rear fire-pit flickering warm accent
     float flicker = 0.88f + 0.12f * std::sin(gCtx.timeSec * 8.5f);
     float fireStr = (0.35f + 0.65f * warm) * flicker;
-    GLfloat firePos[] = {-8.0f, 1.2f, 12.0f, 1.0f};
+    GLfloat firePos[] = {5.2f, 1.3f, -9.4f, 1.0f};
     GLfloat fireDiff[] = {1.0f * fireStr, 0.48f * fireStr, 0.16f * fireStr, 1.0f};
     glEnable(GL_LIGHT3);
     glLightfv(GL_LIGHT3, GL_DIFFUSE, fireDiff);
@@ -242,9 +202,6 @@ void drawHud() {
     glMatrixMode(GL_MODELVIEW);
     glPushMatrix();
     glLoadIdentity();
-    // Keep the editorial overlay aligned at any window size.
-    glScalef(static_cast<float>(windowW) / 1280.0f,
-             static_cast<float>(windowH) / 850.0f, 1.0f);
 
     // Sleek translucent top header pill
     glColor4f(0.04f, 0.06f, 0.11f, 0.62f);
@@ -263,7 +220,7 @@ void drawHud() {
     else if (gCtx.mode == LightingMode::Evening) modeLabel = "STARLIT EVENING";
 
     char header[160];
-    std::snprintf(header, sizeof(header), "STARK RESIDENCE  //  MALIBU POINT   |   %s%s",
+    std::snprintf(header, sizeof(header), "AURELIA  //  PRIVATE ESTATE   |   %s%s",
                   modeLabel, cinematicTour ? "   [CINEMATIC TOUR]" : "");
     glColor3f(0.98f, 0.93f, 0.82f);
     drawBitmapText(32, 810, GLUT_BITMAP_HELVETICA_18, header);
@@ -282,37 +239,6 @@ void drawHud() {
     drawBitmapText(30, 25, GLUT_BITMAP_8_BY_13,
                    "LEFT DRAG: ORBIT   RIGHT DRAG / ARROWS: PAN   WHEEL: ZOOM   V: WIREFRAME   R: RESET   Q: QUIT");
 
-    if (cinematicTour) {
-        // Director's slate: current chapter, shot number and tour progress.
-        glColor4f(0.035f, 0.055f, 0.095f, 0.78f);
-        glBegin(GL_QUADS);
-        glVertex2f(372, 56); glVertex2f(908, 56);
-        glVertex2f(908, 132); glVertex2f(372, 132);
-        glEnd();
-
-        char shotLabel[96];
-        std::snprintf(shotLabel, sizeof(shotLabel), "STARK FILM  /  SHOT %02d OF %02d",
-                      std::min(displayedTourShot + 1, kCinematicShotCount), kCinematicShotCount);
-        glColor3f(0.78f, 0.83f, 0.90f);
-        drawBitmapText(394, 111, GLUT_BITMAP_8_BY_13, shotLabel);
-        glColor3f(0.98f, 0.83f, 0.56f);
-        drawBitmapText(394, 87, GLUT_BITMAP_HELVETICA_18,
-                       kCinematicShots[std::clamp(displayedTourShot, 0, kCinematicShotCount - 1)].title);
-
-        const float progress = clamp01(cinematicElapsed /
-            (kTourSegmentDuration * static_cast<float>(kCinematicShotCount - 1)));
-        glColor4f(0.22f, 0.27f, 0.34f, 0.95f);
-        glBegin(GL_QUADS);
-        glVertex2f(394, 68); glVertex2f(886, 68);
-        glVertex2f(886, 72); glVertex2f(394, 72);
-        glEnd();
-        glColor3f(0.88f, 0.68f, 0.36f);
-        glBegin(GL_QUADS);
-        glVertex2f(394, 68); glVertex2f(394 + 492.0f * progress, 68);
-        glVertex2f(394 + 492.0f * progress, 72); glVertex2f(394, 72);
-        glEnd();
-    }
-
     glPopMatrix();
     glMatrixMode(GL_PROJECTION);
     glPopMatrix();
@@ -326,33 +252,33 @@ void drawHud() {
 void setCameraPreset(int id) {
     cinematicTour = false;
     switch (id) {
-        case 1:
-            goalYaw = 12.0f; goalPitch = 23.0f; goalDist = 56.0f;
-            goalTargetX = 0.0f; goalTargetY = 4.1f; goalTargetZ = 0.0f;
+        case 1:  // Hero 3/4 Billionaire Estate View
+            goalYaw = 35.0f; goalPitch = 21.0f; goalDist = 46.0f;
+            goalTargetX = 0.0f; goalTargetY = 3.6f; goalTargetZ = 1.8f;
             break;
-        case 2:
-            goalYaw = 0.0f; goalPitch = 15.0f; goalDist = 31.0f;
-            goalTargetX = 0.0f; goalTargetY = 5.6f; goalTargetZ = 4.2f;
+        case 2:  // Infinity Pool, Cabana & Fire-Bowls
+            goalYaw = -34.0f; goalPitch = 19.0f; goalDist = 23.0f;
+            goalTargetX = -11.5f; goalTargetY = 1.4f; goalTargetZ = 10.5f;
             break;
-        case 3:
-            goalYaw = 42.0f; goalPitch = 12.0f; goalDist = 22.0f;
-            goalTargetX = 4.7f; goalTargetY = 2.5f; goalTargetZ = -0.8f;
+        case 3:  // Grand 3-Storey Atrium & Ceremonial Bridge
+            goalYaw = 2.0f; goalPitch = 13.0f; goalDist = 24.5f;
+            goalTargetX = 0.35f; goalTargetY = 4.2f; goalTargetZ = 3.2f;
             break;
-        case 4:
-            goalYaw = -8.0f; goalPitch = 19.0f; goalDist = 26.0f;
-            goalTargetX = -8.3f; goalTargetY = 1.0f; goalTargetZ = 11.2f;
+        case 4:  // Helipad & 2-Car Supercar Gallery
+            goalYaw = 48.0f; goalPitch = 22.0f; goalDist = 22.0f;
+            goalTargetX = 13.8f; goalTargetY = 3.8f; goalTargetZ = 0.8f;
             break;
-        case 5:
-            goalYaw = 74.0f; goalPitch = 26.0f; goalDist = 19.0f;
-            goalTargetX = 9.1f; goalTargetY = 10.0f; goalTargetZ = -2.8f;
+        case 5:  // Aerial Bird's-Eye Estate Overview
+            goalYaw = 28.0f; goalPitch = 48.0f; goalDist = 56.0f;
+            goalTargetX = 0.0f; goalTargetY = 2.0f; goalTargetZ = 1.0f;
             break;
-        case 6:
-            goalYaw = 18.0f; goalPitch = 54.0f; goalDist = 72.0f;
-            goalTargetX = 0.0f; goalTargetY = 2.8f; goalTargetZ = 0.0f;
+        case 6:  // Rear Loggia & Sunken Fire-Pit Lounge
+            goalYaw = 152.0f; goalPitch = 19.0f; goalDist = 27.0f;
+            goalTargetX = 0.0f; goalTargetY = 2.6f; goalTargetZ = -7.5f;
             break;
-        case 7:
-            goalYaw = 180.0f; goalPitch = 13.0f; goalDist = 42.0f;
-            goalTargetX = 0.0f; goalTargetY = -6.0f; goalTargetZ = -18.0f;
+        case 7:  // Close-Up Inside Living Salon, Piano & Foyer
+            goalYaw = -16.0f; goalPitch = 11.0f; goalDist = 14.5f;
+            goalTargetX = -4.2f; goalTargetY = 2.4f; goalTargetZ = 1.8f;
             break;
         default:
             break;
@@ -370,37 +296,13 @@ void updateIdle() {
         gCtx.timeSec = animTime;
     }
 
-    if (cinematicTour && !paused) {
-        cinematicElapsed += dt;
-        const int segment = static_cast<int>(cinematicElapsed / kTourSegmentDuration);
-
-        if (segment >= kCinematicShotCount - 1) {
-            // Land precisely on the final hero composition before ending.
-            activeTourShot = kCinematicShotCount - 1;
-            displayedTourShot = activeTourShot;
-            applyCameraShot(kCinematicShots[activeTourShot]);
-            cinematicTour = false;
-        } else {
-            const float segmentTime = cinematicElapsed -
-                static_cast<float>(segment) * kTourSegmentDuration;
-            const float travel = smoothstep(clamp01(segmentTime / kTourTravelDuration));
-            displayedTourShot = (travel < 0.55f) ? segment : segment + 1;
-            const CameraShot& from = kCinematicShots[segment];
-            const CameraShot& to = kCinematicShots[segment + 1];
-
-            if (activeTourShot != segment) {
-                activeTourShot = segment;
-                gCtx.mode = from.lighting;
-            }
-
-            // Ease into each composition, then hold it long enough to read.
-            goalYaw = lerp(from.yaw, to.yaw, travel);
-            goalPitch = lerp(from.pitch, to.pitch, travel);
-            goalDist = lerp(from.distance, to.distance, travel);
-            goalTargetX = lerp(from.targetX, to.targetX, travel);
-            goalTargetY = lerp(from.targetY, to.targetY, travel);
-            goalTargetZ = lerp(from.targetZ, to.targetZ, travel);
-        }
+    if (cinematicTour) {
+        goalYaw += dt * 11.0f;
+        goalPitch = 20.0f + 6.5f * std::sin(animTime * 0.32f);
+        goalDist = 42.0f + 7.0f * std::cos(animTime * 0.22f);
+        goalTargetX = 0.0f;
+        goalTargetY = 3.4f;
+        goalTargetZ = 1.2f;
     }
 
     // Exponential smoothing for silky camera interpolation
@@ -467,7 +369,7 @@ void reshape(int w, int h) {
     glViewport(0, 0, windowW, windowH);
     glMatrixMode(GL_PROJECTION);
     glLoadIdentity();
-    gluPerspective(45.0, static_cast<double>(windowW) / windowH, 0.1, 480.0);
+    gluPerspective(45.0, static_cast<double>(windowW) / windowH, 0.1, 240.0);
     glMatrixMode(GL_MODELVIEW);
 }
 
@@ -485,7 +387,7 @@ void mouse(int button, int state, int x, int y) {
     } else if (button == 3 && state == GLUT_DOWN) {
         goalDist = std::max(11.0f, goalDist - 1.8f);
     } else if (button == 4 && state == GLUT_DOWN) {
-        goalDist = std::min(120.0f, goalDist + 1.8f);
+        goalDist = std::min(78.0f, goalDist + 1.8f);
     }
 }
 
@@ -505,8 +407,8 @@ void motion(int x, int y) {
         const float fwdX = std::sin(ya);
         const float fwdZ = std::cos(ya);
         const float panScale = camDist * 0.0014f;
-        goalTargetX = std::clamp(goalTargetX - (rightX * dx + fwdX * dy) * panScale, -42.0f, 42.0f);
-        goalTargetZ = std::clamp(goalTargetZ - (rightZ * dx + fwdZ * dy) * panScale, -42.0f, 42.0f);
+        goalTargetX = std::clamp(goalTargetX - (rightX * dx + fwdX * dy) * panScale, -22.0f, 22.0f);
+        goalTargetZ = std::clamp(goalTargetZ - (rightZ * dx + fwdZ * dy) * panScale, -22.0f, 22.0f);
     }
 }
 
@@ -518,16 +420,7 @@ void keyboard(unsigned char key, int, int) {
     }
     if (key == 'v' || key == 'V') gCtx.wireframe = !gCtx.wireframe;
     if (key == 't' || key == 'T') gCtx.texturesEnabled = !gCtx.texturesEnabled;
-    if (key == 'c' || key == 'C') {
-        cinematicTour = !cinematicTour;
-        if (cinematicTour) {
-            cinematicElapsed = 0.0f;
-            activeTourShot = 0;
-            displayedTourShot = 0;
-            gCtx.mode = kCinematicShots[0].lighting;
-            applyCameraShot(kCinematicShots[0]);
-        }
-    }
+    if (key == 'c' || key == 'C') cinematicTour = !cinematicTour;
     if (key == 'h' || key == 'H') showHud = !showHud;
     if (key == ' ') paused = !paused;
     if (key == 'r' || key == 'R') setCameraPreset(1);
@@ -562,7 +455,7 @@ int main(int argc, char** argv) {
     glutInitDisplayMode(GLUT_DOUBLE | GLUT_RGB | GLUT_DEPTH | GLUT_STENCIL);
     glutInitWindowSize(windowW, windowH);
     glutInitWindowPosition(60, 35);
-    glutCreateWindow("STARK RESIDENCE | Malibu Cliffside Architectural Visualization");
+    glutCreateWindow("AURELIA | Luxury Private Estate - Architectural Visualization");
 
     glEnable(GL_DEPTH_TEST);
     glEnable(GL_MULTISAMPLE);

@@ -13,8 +13,6 @@ struct ProceduralTextures {
     GLuint poolTile = 0;
     GLuint caustic = 0;
     GLuint marble = 0;
-    GLuint concrete = 0;
-    GLuint brushedMetal = 0;
 };
 
 const ProceduralTextures& getTextures();
