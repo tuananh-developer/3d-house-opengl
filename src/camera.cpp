@@ -17,7 +17,7 @@ constexpr float kMaximumDistance = 42.0F;
 void Camera::reset() {
     // Start from the front-right so the entrance and landscaped approach
     // are visible immediately when the showcase opens.
-    azimuth_ = 142.0F;
+    azimuth_ = 138.0F;
     elevation_ = 24.0F;
     distance_ = kDefaultDistance;
     targetX_ = 0.0F;
