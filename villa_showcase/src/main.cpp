@@ -396,81 +396,117 @@ void garden() {
         glowSphere(x,0.82f,5.22f,0.10f,1.0f,0.70f,0.38f);
 }
 
-void skyCloud(float x,float y,float sx,float sy) {
-    glColor3f(0.97f,0.99f,1.0f);
-    for(int i=0;i<5;i++) {
-        float offset=(i-2)*0.22f*sx;
-        float radius=(i==0||i==4)?0.24f:0.32f;
-        glBegin(GL_TRIANGLE_FAN);
-        glVertex2f(x+offset,y);
-        for(int j=0;j<=24;j++) {
-            float a=2.0f*PI*j/24.0f;
-            glVertex2f(x+offset+std::cos(a)*radius*sx,
-                       y+std::sin(a)*radius*sy);
-        }
-        glEnd();
+void skyColorAt(float t,float& r,float& g,float& b) {
+    // A continuous atmospheric gradient: pale near the horizon, richer blue overhead.
+    const float stops[4][3] = {
+        {0.76f,0.85f,0.89f},
+        {0.58f,0.76f,0.86f},
+        {0.37f,0.63f,0.83f},
+        {0.19f,0.43f,0.73f}
+    };
+    const float scaled=std::clamp(t,0.0f,1.0f)*3.0f;
+    const int index=std::min(2,static_cast<int>(scaled));
+    const float f=scaled-index;
+    const float smooth=f*f*(3.0f-2.0f*f);
+    r=stops[index][0]+(stops[index+1][0]-stops[index][0])*smooth;
+    g=stops[index][1]+(stops[index+1][1]-stops[index][1])*smooth;
+    b=stops[index][2]+(stops[index+1][2]-stops[index][2])*smooth;
+}
+void softSkyEllipse(float cx,float cy,float rx,float ry,
+                    float alpha,float red,float green,float blue) {
+    // Radially faded ellipse: no hard circular cloud edge.
+    const int segments=64;
+    glBegin(GL_TRIANGLE_FAN);
+    glColor4f(red,green,blue,alpha);
+    glVertex2f(cx,cy);
+    for(int i=0;i<=segments;i++) {
+        const float a=2.0f*PI*i/segments;
+        glColor4f(red,green,blue,0.0f);
+        glVertex2f(cx+std::cos(a)*rx,cy+std::sin(a)*ry);
     }
+    glEnd();
+}
+void softCloudBank(float cx,float cy,float rx,float ry,float strength) {
+    // Cool shadow underlay, followed by broad overlapping translucent cloud masses.
+    softSkyEllipse(cx+rx*0.04f,cy-ry*0.28f,rx*0.98f,ry*0.76f,
+                   strength*0.25f,0.48f,0.59f,0.68f);
+    softSkyEllipse(cx-rx*0.30f,cy+ry*0.02f,rx*0.58f,ry*0.74f,
+                   strength*0.62f,0.98f,0.99f,1.00f);
+    softSkyEllipse(cx+rx*0.18f,cy+ry*0.13f,rx*0.72f,ry*0.82f,
+                   strength*0.55f,0.99f,0.995f,1.00f);
+    softSkyEllipse(cx+rx*0.48f,cy-ry*0.02f,rx*0.50f,ry*0.62f,
+                   strength*0.38f,0.96f,0.98f,1.00f);
+    // Thin, high wisps soften the silhouette and break up the repeated oval shape.
+    softSkyEllipse(cx-rx*0.02f,cy+ry*0.62f,rx*1.08f,ry*0.20f,
+                   strength*0.22f,0.99f,0.995f,1.00f);
 }
 void drawSky() {
-    // Full-screen blue-sky gradient, soft clouds and a warm sun disk.
+    // Full viewport sky with a smooth zenith-to-horizon colour transition.
+    GLint viewport[4]={0,0,1440,960};
+    glGetIntegerv(GL_VIEWPORT,viewport);
+    const float width=static_cast<float>(std::max(1,viewport[2]));
+    const float height=static_cast<float>(std::max(1,viewport[3]));
+
     glDisable(GL_LIGHTING);
     glDisable(GL_DEPTH_TEST);
-    glMatrixMode(GL_PROJECTION); glPushMatrix(); glLoadIdentity();
-    gluOrtho2D(0,1440,0,960);
-    glMatrixMode(GL_MODELVIEW); glPushMatrix(); glLoadIdentity();
+    glDepthMask(GL_FALSE);
+    glDisable(GL_CULL_FACE);
+    glEnable(GL_BLEND);
+    glBlendFunc(GL_SRC_ALPHA,GL_ONE_MINUS_SRC_ALPHA);
+    glShadeModel(GL_SMOOTH);
 
-    glBegin(GL_QUADS);
-    glColor3f(0.12f,0.48f,0.82f); glVertex2i(0,0); glVertex2i(1440,0);
-    glColor3f(0.22f,0.68f,0.94f); glVertex2i(1440,960); glVertex2i(0,960);
-    glEnd();
+    glMatrixMode(GL_PROJECTION);
+    glPushMatrix();
+    glLoadIdentity();
+    gluOrtho2D(0.0,width,0.0,height);
+    glMatrixMode(GL_MODELVIEW);
+    glPushMatrix();
+    glLoadIdentity();
 
-    // A subtle turquoise band near the horizon gives the garden more depth.
-    glBegin(GL_QUADS);
-    glColor3f(0.42f,0.78f,0.91f); glVertex2i(0,0); glVertex2i(1440,0);
-    glColor3f(0.27f,0.67f,0.86f); glVertex2i(1440,270); glVertex2i(0,270);
-    glEnd();
-
-    // Distant landscape silhouettes.
-    glColor3f(0.24f,0.56f,0.40f);
-    glBegin(GL_TRIANGLE_STRIP);
-    for(int i=0;i<=24;i++) {
-        float x=i*60.0f;
-        float y=150.0f+34.0f*std::sin(i*0.62f)+18.0f*std::sin(i*1.7f);
-        glVertex2f(x,y); glVertex2f(x,0);
+    // Fine vertical bands avoid the visibly flat two-colour gradient.
+    glBegin(GL_QUAD_STRIP);
+    for(int y=0;y<=static_cast<int>(height);y+=6) {
+        float r,g,b;
+        skyColorAt(static_cast<float>(y)/height,r,g,b);
+        glColor3f(r,g,b); glVertex2f(0.0f,static_cast<float>(y));
+        glColor3f(r,g,b); glVertex2f(width,static_cast<float>(y));
     }
     glEnd();
 
-    // Sun disc and halo.
-    glColor4f(1.0f,0.82f,0.43f,0.12f);
-    glBegin(GL_TRIANGLE_FAN);
-    glVertex2f(1170,735);
-    for(int i=0;i<=64;i++) {
-        float a=2.0f*PI*i/64.0f;
-        glVertex2f(1170+105*std::cos(a),735+105*std::sin(a));
-    }
-    glEnd();
-    glColor3f(1.0f,0.91f,0.67f);
-    glBegin(GL_TRIANGLE_FAN);
-    glVertex2f(1170,735);
-    for(int i=0;i<=64;i++) {
-        float a=2.0f*PI*i/64.0f;
-        glVertex2f(1170+48*std::cos(a),735+48*std::sin(a));
+    // Soft atmospheric veil along the distant horizon, no sharp hill cut-outs.
+    glBegin(GL_QUAD_STRIP);
+    for(int y=0;y<=static_cast<int>(height*0.24f);y+=6) {
+        const float t=static_cast<float>(y)/(height*0.24f);
+        const float a=0.12f*(1.0f-t);
+        glColor4f(0.83f,0.90f,0.91f,a);
+        glVertex2f(0.0f,static_cast<float>(y));
+        glVertex2f(width,static_cast<float>(y));
     }
     glEnd();
 
-    // Puffy high clouds with a pale blue shadow underside.
-    glColor3f(0.86f,0.94f,0.98f);
-    skyCloud(255,760,1.45f,0.95f);
-    skyCloud(625,835,1.10f,0.72f);
-    skyCloud(1030,620,1.22f,0.82f);
-    glColor3f(0.70f,0.85f,0.93f);
-    skyCloud(255,735,1.22f,0.40f);
-    skyCloud(625,812,0.95f,0.35f);
-    skyCloud(1030,592,1.05f,0.34f);
+    // Diffuse sunlight: a wide, low-opacity halo rather than a hard yellow disc.
+    softSkyEllipse(width*0.80f,height*0.78f,width*0.13f,height*0.18f,
+                   0.075f,1.0f,0.91f,0.70f);
+    softSkyEllipse(width*0.80f,height*0.78f,width*0.065f,height*0.09f,
+                   0.065f,1.0f,0.96f,0.84f);
+
+    // Sparse cloud banks at different apparent distances, with low contrast.
+    softCloudBank(width*0.20f,height*0.77f,width*0.16f,height*0.050f,0.20f);
+    softCloudBank(width*0.54f,height*0.88f,width*0.12f,height*0.034f,0.13f);
+    softCloudBank(width*0.91f,height*0.62f,width*0.13f,height*0.042f,0.17f);
+    // Very thin cirrus strokes add scale without drawing cartoon cotton balls.
+    softSkyEllipse(width*0.43f,height*0.69f,width*0.20f,height*0.010f,
+                   0.075f,0.98f,0.99f,1.0f);
+    softSkyEllipse(width*0.70f,height*0.56f,width*0.15f,height*0.008f,
+                   0.055f,0.98f,0.99f,1.0f);
 
     glPopMatrix();
-    glMatrixMode(GL_PROJECTION); glPopMatrix();
+    glMatrixMode(GL_PROJECTION);
+    glPopMatrix();
     glMatrixMode(GL_MODELVIEW);
+
+    glDisable(GL_BLEND);
+    glDepthMask(GL_TRUE);
     glEnable(GL_DEPTH_TEST);
     glEnable(GL_LIGHTING);
 }
