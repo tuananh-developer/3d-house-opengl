@@ -332,16 +332,16 @@ void paving() {
     box(0.25f,0.04f,7.45f,8.4f,0.18f,2.2f,0.62f,0.59f,0.53f,32);
 }
 void shrub(float x,float z,float scale=1.0f) {
-    sphere(x,0.48f*scale,z,0.72f*scale,0.48f*scale,0.68f*scale,0.10f,0.27f,0.15f,20);
-    sphere(x-0.40f*scale,0.38f*scale,z+0.08f,0.48f*scale,0.38f*scale,0.45f*scale,0.12f,0.34f,0.18f,20);
+    sphere(x,0.48f*scale,z,0.72f*scale,0.48f*scale,0.68f*scale,0.13f,0.38f,0.18f,20);
+    sphere(x-0.40f*scale,0.38f*scale,z+0.08f,0.48f*scale,0.38f*scale,0.45f*scale,0.15f,0.44f,0.21f,20);
     sphere(x+0.42f*scale,0.40f*scale,z-0.10f,0.48f*scale,0.40f*scale,0.48f*scale,0.08f,0.29f,0.15f,20);
 }
 void tree(float x,float z,float scale=1.0f) {
     cylinder(x,0,z,0.18f*scale,2.5f*scale,0.29f,0.16f,0.08f,16);
     sphere(x,2.75f*scale,z,0.95f*scale,1.05f*scale,0.90f*scale,0.06f,0.25f,0.13f,22);
-    sphere(x-0.56f*scale,2.42f*scale,z+0.12f,0.68f*scale,0.75f*scale,0.68f*scale,0.08f,0.34f,0.17f,22);
-    sphere(x+0.50f*scale,2.44f*scale,z-0.15f,0.68f*scale,0.80f*scale,0.70f*scale,0.07f,0.30f,0.15f,22);
-    sphere(x,3.40f*scale,z-0.08f,0.67f*scale,0.74f*scale,0.66f*scale,0.12f,0.39f,0.19f,22);
+    sphere(x-0.56f*scale,2.42f*scale,z+0.12f,0.68f*scale,0.75f*scale,0.68f*scale,0.10f,0.42f,0.18f,22);
+    sphere(x+0.50f*scale,2.44f*scale,z-0.15f,0.68f*scale,0.80f*scale,0.70f*scale,0.09f,0.37f,0.17f,22);
+    sphere(x,3.40f*scale,z-0.08f,0.67f*scale,0.74f*scale,0.66f*scale,0.16f,0.48f,0.22f,22);
 }
 void palm(float x,float z,float scale=1.0f) {
     cylinder(x,0,z,0.16f*scale,3.4f*scale,0.48f,0.29f,0.14f,16);
@@ -351,13 +351,13 @@ void palm(float x,float z,float scale=1.0f) {
         V3 root{x,3.25f*scale,z};
         V3 tip{x+dx*2.25f*scale,3.10f*scale,z+dz*2.25f*scale};
         V3 mid{x+dx*1.10f*scale,3.85f*scale,z+dz*1.10f*scale};
-        triangle(root,mid,tip,0,1,0,0.12f,0.39f,0.20f);
+        triangle(root,mid,tip,0,1,0,0.16f,0.47f,0.24f);
         line3(root,tip,1.6f,0.36f,0.48f,0.23f);
     }
 }
 void garden() {
     // Lawn and low perimeter boundary.
-    box(0,-0.28f,1.5f,38.0f,0.30f,34.0f,0.14f,0.25f,0.13f,15);
+    box(0,-0.28f,1.5f,38.0f,0.30f,34.0f,0.18f,0.39f,0.16f,15);
     box(0,0.50f,-14.8f,34.0f,1.0f,0.32f,0.45f,0.44f,0.40f,22);
     box(-17.0f,0.50f,0.5f,0.32f,1.0f,29.0f,0.45f,0.44f,0.40f,22);
     box(17.0f,0.50f,0.5f,0.32f,1.0f,29.0f,0.45f,0.44f,0.40f,22);
