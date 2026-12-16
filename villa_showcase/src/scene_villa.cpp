@@ -678,19 +678,17 @@ void drawWestResidentialWing(const RenderContext& ctx) {
     constexpr float x = -14.55f;
     constexpr float z = -0.55f;
 
-    // Broad limestone podium and a deep shadow line define a separate, attached pavilion.
+    // An attached 9.75m-wide residential pavilion with its own foundation and floor plates.
     texturedBox(ctx, tex.limestone, 0.42f, x, 0.35f, z, 9.75f, 0.70f, 10.75f,
                 0.68f, 0.66f, 0.60f, 38);
     box(ctx, x, 0.78f, z, 9.90f, 0.10f, 10.88f, 0.20f, 0.21f, 0.22f, 48);
 
-    // Ground-floor solid side wall; panoramic front/rear glazing stays open between piers.
-    texturedBox(ctx, tex.limestone, 0.48f, -19.22f, 2.43f, z, 0.42f, 3.55f, 10.46f,
-                0.84f, 0.82f, 0.76f, 42);
+    // Ground floor: tall front/rear glazing framed by limestone piers and stone bands.
     for (float px : {-19.03f, -10.08f}) {
-        texturedBox(ctx, tex.limestone, 0.55f, px, 2.45f, 4.77f, 0.52f, 3.58f, 0.50f,
-                    0.86f, 0.84f, 0.78f, 48);
-        texturedBox(ctx, tex.limestone, 0.55f, px, 2.45f, -5.87f, 0.52f, 3.58f, 0.50f,
-                    0.86f, 0.84f, 0.78f, 48);
+        for (float pz : {4.77f, -5.87f}) {
+            texturedBox(ctx, tex.limestone, 0.55f, px, 2.45f, pz, 0.52f, 3.58f, 0.50f,
+                        0.86f, 0.84f, 0.78f, 48);
+        }
     }
     texturedBox(ctx, tex.limestone, 0.52f, x, 0.97f, 4.78f, 8.95f, 0.36f, 0.42f,
                 0.78f, 0.76f, 0.70f, 44);
@@ -703,14 +701,19 @@ void drawWestResidentialWing(const RenderContext& ctx) {
     drawWindowMullions(ctx, x, 2.55f, 4.80f, 8.20f, 2.72f, true);
     drawWindowMullions(ctx, x, 2.55f, -5.88f, 8.20f, 2.72f, true);
 
-    // Upper guest-suite level with matching tall windows and limestone corner piers.
-    texturedBox(ctx, tex.limestone, 0.46f, -19.22f, 5.90f, z, 0.42f, 2.80f, 10.46f,
-                0.84f, 0.82f, 0.76f, 42);
+    // West elevation is a real ribbon-glass facade, not a glass pane laid over a solid wall.
+    texturedBox(ctx, tex.limestone, 0.48f, -19.22f, 0.97f, z, 0.42f, 0.36f, 10.46f,
+                0.78f, 0.76f, 0.70f, 44);
+    texturedBox(ctx, tex.limestone, 0.48f, -19.22f, 4.12f, z, 0.42f, 0.42f, 10.46f,
+                0.88f, 0.85f, 0.79f, 56);
+    drawWindowMullions(ctx, -19.22f, 2.55f, z, 9.80f, 2.72f, true, true);
+
+    // Upper guest-suite level, aligned to the lower pavilion and its window rhythm.
     for (float px : {-19.03f, -10.08f}) {
-        texturedBox(ctx, tex.limestone, 0.55f, px, 5.90f, 4.77f, 0.52f, 2.80f, 0.50f,
-                    0.86f, 0.84f, 0.78f, 48);
-        texturedBox(ctx, tex.limestone, 0.55f, px, 5.90f, -5.87f, 0.52f, 2.80f, 0.50f,
-                    0.86f, 0.84f, 0.78f, 48);
+        for (float pz : {4.77f, -5.87f}) {
+            texturedBox(ctx, tex.limestone, 0.55f, px, 5.90f, pz, 0.52f, 2.80f, 0.50f,
+                        0.86f, 0.84f, 0.78f, 48);
+        }
     }
     texturedBox(ctx, tex.limestone, 0.52f, x, 4.78f, 4.78f, 8.95f, 0.34f, 0.42f,
                 0.78f, 0.76f, 0.70f, 44);
@@ -723,13 +726,14 @@ void drawWestResidentialWing(const RenderContext& ctx) {
     drawWindowMullions(ctx, x, 5.92f, 4.80f, 8.15f, 2.38f, true, false, true);
     drawWindowMullions(ctx, x, 5.92f, -5.88f, 8.15f, 2.38f, true, false, true);
 
-    // Tall glazed west elevation turns the pavilion into a real architectural wing.
-    texturedBox(ctx, tex.limestone, 0.48f, -19.22f, 0.97f, z, 0.42f, 0.36f, 10.46f,
+    // Upper west ribbon window also remains transparent and framed by matching stone bands.
+    texturedBox(ctx, tex.limestone, 0.48f, -19.22f, 4.78f, z, 0.42f, 0.34f, 10.46f,
                 0.78f, 0.76f, 0.70f, 44);
-    texturedBox(ctx, tex.limestone, 0.48f, -19.22f, 4.12f, z, 0.42f, 0.42f, 10.46f,
+    texturedBox(ctx, tex.limestone, 0.48f, -19.22f, 7.20f, z, 0.42f, 0.34f, 10.46f,
                 0.88f, 0.85f, 0.79f, 56);
+    drawWindowMullions(ctx, -19.22f, 5.92f, z, 9.80f, 2.38f, true, true, true);
 
-    // A generous pool-facing balcony, supported by proper limestone columns.
+    // Long pool-facing balcony on three substantial limestone columns.
     texturedBox(ctx, tex.limestone, 0.55f, x, 4.56f, 5.63f, 9.95f, 0.22f, 1.78f,
                 0.80f, 0.78f, 0.72f, 48);
     for (float px : {-18.55f, -14.55f, -10.55f}) {
@@ -743,7 +747,7 @@ void drawWestResidentialWing(const RenderContext& ctx) {
         box(ctx, px, 5.02f, 6.48f, 0.055f, 0.78f, 0.055f, 0.14f, 0.13f, 0.12f, 82);
     }
 
-    // Roof terrace on the new wing is a true stepped roof plane, with a timber pergola.
+    // New roof terrace and timber pergola make the wing a separate architectural mass.
     texturedBox(ctx, tex.limestone, 0.50f, x, 7.43f, z, 10.00f, 0.22f, 11.25f,
                 0.82f, 0.80f, 0.74f, 50);
     box(ctx, x, 7.88f, 5.02f, 9.75f, 0.06f, 0.07f, 0.86f, 0.68f, 0.28f, 100);
@@ -770,7 +774,7 @@ void drawWestResidentialWing(const RenderContext& ctx) {
             0.90f, 0.72f, 0.42f, 82, 0.24f * glow, 0.15f * glow, 0.06f * glow);
     }
 
-    // Outdoor terrace seating, kept deliberately below the pergola soffit.
+    // A pair of sky-lounge seats and a low marble table on the new upper terrace.
     box(ctx, -16.55f, 7.78f, 3.35f, 2.35f, 0.28f, 0.90f, 0.92f, 0.89f, 0.82f, 18);
     box(ctx, -12.55f, 7.78f, 3.35f, 2.35f, 0.28f, 0.90f, 0.92f, 0.89f, 0.82f, 18);
     texturedBox(ctx, tex.marble, 0.85f, x, 7.86f, 2.55f, 1.85f, 0.09f, 0.78f,
@@ -871,9 +875,9 @@ void drawVillaShellOpaque(const RenderContext& ctx) {
     for (int i = 0; i < 6; ++i) {
         float sy = 0.11f + i * 0.11f;
         float sz = 7.75f - i * 0.48f;
-        texturedBox(ctx, tex.marble, 0.6f, 0.35f, sy, sz, 5.8f, 0.18f, 0.54f, 0.92f, 0.89f, 0.84f, 70);
+        texturedBox(ctx, tex.marble, 0.6f, 0.35f, sy, sz, 7.0f, 0.18f, 0.54f, 0.92f, 0.89f, 0.84f, 70);
         if (!ctx.shadowPass && glow > 0.15f) {
-            box(ctx, 0.35f, sy - 0.05f, sz + 0.28f, 5.6f, 0.03f, 0.03f,
+            box(ctx, 0.35f, sy - 0.05f, sz + 0.28f, 6.8f, 0.03f, 0.03f,
                 1.0f, 0.76f, 0.36f, 70, 0.90f * glow, 0.60f * glow, 0.22f * glow);
         }
     }
