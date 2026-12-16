@@ -227,7 +227,7 @@ void drawHud() {
 
     glColor3f(0.76f, 0.82f, 0.90f);
     drawBitmapText(32, 784, GLUT_BITMAP_8_BY_13,
-                   "1-7: CAMERAS   C: TOUR   D: SKY MODE   SPACE: PAUSE   T: TEXTURES   H: HUD");
+                   "1-9: CAMERAS   C: TOUR   D: SKY   SPACE: PAUSE   T: TEXTURES   H: HUD");
 
     // Subtle bottom controls bar
     glColor4f(0.04f, 0.06f, 0.11f, 0.52f);
@@ -279,6 +279,14 @@ void setCameraPreset(int id) {
         case 7:  // Close-Up Inside Living Salon, Piano & Foyer
             goalYaw = -16.0f; goalPitch = 11.0f; goalDist = 15.0f;
             goalTargetX = -4.8f; goalTargetY = 2.4f; goalTargetZ = 1.8f;
+            break;
+        case 8:  // Japanese Koi Courtyard & Moving Fish
+            goalYaw = 78.0f; goalPitch = 23.0f; goalDist = 7.4f;
+            goalTargetX = -14.70f; goalTargetY = 0.36f; goalTargetZ = -10.30f;
+            break;
+        case 9:  // West Pavilion Conservatory & Guest Suite
+            goalYaw = 4.0f; goalPitch = 16.0f; goalDist = 10.8f;
+            goalTargetX = -14.55f; goalTargetY = 2.25f; goalTargetZ = -0.30f;
             break;
         default:
             break;
@@ -424,7 +432,7 @@ void keyboard(unsigned char key, int, int) {
     if (key == 'h' || key == 'H') showHud = !showHud;
     if (key == ' ') paused = !paused;
     if (key == 'r' || key == 'R') setCameraPreset(1);
-    if (key >= '1' && key <= '7') setCameraPreset(key - '0');
+    if (key >= '1' && key <= '9') setCameraPreset(key - '0');
 }
 
 void specialKeys(int key, int, int) {

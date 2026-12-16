@@ -167,6 +167,80 @@ void drawInteriors(const RenderContext& ctx) {
             0.94f, 0.72f, 0.40f, 72, 0.28f * emitScale, 0.16f * emitScale, 0.06f * emitScale);
     }
 
+    // --- WEST PAVILION INTERIOR: layered conservatory lounge and custom lighting ---
+    texturedBox(ctx, tex.wood, 0.8f, -14.55f, 0.805f, -0.55f,
+                7.55f, 0.035f, 7.85f, 0.57f, 0.37f, 0.22f, 38);
+    for (float px : {-17.15f, -11.95f}) {
+        box(ctx, px, 1.02f, 1.20f, 1.35f, 0.28f, 1.08f, 0.16f, 0.42f, 0.40f, 22);
+        box(ctx, px, 1.34f, 1.55f, 1.30f, 0.62f, 0.18f, 0.14f, 0.36f, 0.34f, 22);
+        box(ctx, px - 0.62f, 1.08f, 1.20f, 0.14f, 0.28f, 1.05f, 0.43f, 0.27f, 0.15f, 52);
+        box(ctx, px + 0.62f, 1.08f, 1.20f, 0.14f, 0.28f, 1.05f, 0.43f, 0.27f, 0.15f, 52);
+    }
+    taperedCylinder(ctx, -14.55f, 0.88f, 1.05f, 0.18f, 0.24f, 0.68f,
+                    0.42f, 0.28f, 0.16f, 16, 58);
+    texturedBox(ctx, tex.marble, 0.9f, -14.55f, 1.60f, 1.05f,
+                1.62f, 0.10f, 0.92f, 0.95f, 0.93f, 0.88f, 92);
+
+    // A layered ring chandelier gives the double-height lounge a warm focal point.
+    cylinder(ctx, -14.55f, 2.80f, -0.55f, 0.035f, 1.22f, 0.76f, 0.58f, 0.30f, 12, 95);
+    torusRing(ctx, -14.55f, 2.63f, -0.55f, 0.035f, 0.66f, 0.86f, 0.68f, 0.34f, 12, 34, 100);
+    torusRing(ctx, -14.55f, 2.35f, -0.55f, 0.03f, 0.40f, 0.90f, 0.78f, 0.50f, 12, 30, 100);
+    for (int i = 0; i < 8; ++i) {
+        float a = 2.0f * PI * i / 8.0f;
+        glowSphere(ctx, -14.55f + std::cos(a) * 0.62f, 2.58f,
+                   -0.55f + std::sin(a) * 0.62f, 0.075f,
+                   1.0f, 0.78f, 0.46f, 2.6f, 0.28f * emitScale);
+    }
+
+    // Fluted timber screen and an illuminated stone art niche at the private corridor.
+    texturedBox(ctx, tex.wood, 0.75f, -10.12f, 2.22f, -0.55f,
+                0.16f, 2.82f, 5.55f, 0.38f, 0.22f, 0.12f, 52);
+    for (int i = 0; i < 16; ++i) {
+        float pz = -3.15f + i * 0.35f;
+        box(ctx, -10.015f, 2.22f, pz, 0.04f, 2.72f, 0.055f, 0.62f, 0.42f, 0.24f, 65);
+    }
+    texturedBox(ctx, tex.marble, 0.85f, -10.0f, 2.40f, -0.55f,
+                0.10f, 1.70f, 2.05f, 0.74f, 0.72f, 0.65f, 72);
+    box(ctx, -9.88f, 1.18f, -0.55f, 0.42f, 0.12f, 2.65f, 0.42f, 0.27f, 0.15f, 65);
+    glowSphere(ctx, -9.78f, 2.08f, -0.55f, 0.18f, 0.92f, 0.68f, 0.34f, 2.5f, 0.24f * emitScale);
+
+    // --- GUEST SUITE: statement headboard, bedside lamps and a marble spa bath ---
+    texturedBox(ctx, tex.wood, 0.72f, -14.55f, 5.90f, -3.36f,
+                5.90f, 1.88f, 0.16f, 0.42f, 0.26f, 0.14f, 46);
+    for (int i = 0; i < 17; ++i) {
+        float px = -17.35f + i * 0.35f;
+        box(ctx, px, 5.90f, -3.255f, 0.035f, 1.76f, 0.025f, 0.60f, 0.39f, 0.22f, 58);
+    }
+    for (float px : {-16.65f, -12.45f}) {
+        texturedBox(ctx, tex.wood, 0.8f, px, 5.10f, -0.45f,
+                    0.72f, 0.70f, 0.72f, 0.40f, 0.24f, 0.13f, 45);
+        texturedBox(ctx, tex.marble, 0.9f, px, 5.48f, -0.45f,
+                    0.82f, 0.08f, 0.82f, 0.94f, 0.91f, 0.84f, 82);
+        cylinder(ctx, px, 5.54f, -0.45f, 0.035f, 0.30f, 0.82f, 0.66f, 0.35f, 10, 85);
+        glowSphere(ctx, px, 5.90f, -0.45f, 0.10f, 1.0f, 0.76f, 0.42f, 2.6f, 0.28f * emitScale);
+    }
+
+    // Curved freestanding soaking tub, brass mixer and floating marble vanity.
+    taperedCylinder(ctx, -11.75f, 4.50f, 2.35f, 0.80f, 0.88f, 0.58f,
+                    0.82f, 0.81f, 0.76f, 32, 72);
+    sphere(ctx, -11.75f, 5.04f, 2.35f, 0.73f, 0.045f, 0.78f,
+           0.34f, 0.65f, 0.70f, 100);
+    cylinder(ctx, -12.95f, 4.55f, 2.20f, 0.035f, 0.90f, 0.78f, 0.60f, 0.28f, 12, 100);
+    texturedBox(ctx, tex.wood, 0.8f, -18.30f, 5.05f, 2.40f,
+                1.20f, 0.82f, 3.55f, 0.42f, 0.25f, 0.14f, 48);
+    texturedBox(ctx, tex.marble, 0.9f, -18.30f, 5.50f, 2.40f,
+                1.35f, 0.10f, 3.65f, 0.93f, 0.91f, 0.86f, 84);
+    for (float pz : {1.35f, 3.35f}) {
+        sphere(ctx, -18.30f, 5.58f, pz, 0.38f, 0.06f, 0.44f, 0.92f, 0.94f, 0.92f, 100);
+        glowSphere(ctx, -18.0f, 5.95f, pz, 0.07f, 1.0f, 0.78f, 0.46f, 2.3f, 0.24f * emitScale);
+    }
+
+    // A quiet reading chaise beside the full-height glazing.
+    box(ctx, -12.05f, 4.90f, 3.55f, 1.75f, 0.28f, 0.82f, 0.18f, 0.36f, 0.38f, 18);
+    box(ctx, -12.05f, 5.15f, 3.78f, 1.75f, 0.42f, 0.18f, 0.14f, 0.30f, 0.32f, 18);
+    cylinder(ctx, -10.95f, 4.82f, 3.15f, 0.035f, 0.58f, 0.80f, 0.62f, 0.34f, 12, 90);
+    sphere(ctx, -10.95f, 5.42f, 3.15f, 0.48f, 0.06f, 0.48f, 0.93f, 0.90f, 0.82f, 85);
+
     // Warm glowing ceiling coves across all 3 levels
     for (float cy : {4.16f, 7.25f}) {
         box(ctx, -5.8f, cy, 0.0f, 5.0f, 0.05f, 6.0f,
@@ -803,6 +877,32 @@ void drawWestResidentialWing(const RenderContext& ctx) {
             1.0f, 0.76f, 0.38f, 70, 0.76f * glow, 0.48f * glow, 0.18f * glow);
     }
 
+    // Pool-facing sky lounge: teak deck rug, paired deep-cushion armchairs and marble table.
+    texturedBox(ctx, tex.wood, 0.85f, x, 4.70f, 5.58f,
+                8.75f, 0.035f, 1.48f, 0.48f, 0.30f, 0.17f, 42);
+    for (float px : {-16.75f, -12.35f}) {
+        box(ctx, px, 4.91f, 5.42f, 1.70f, 0.32f, 0.98f, 0.16f, 0.39f, 0.39f, 24);
+        box(ctx, px, 5.25f, 5.07f, 1.68f, 0.54f, 0.18f, 0.13f, 0.32f, 0.33f, 22);
+        box(ctx, px - 0.78f, 5.00f, 5.43f, 0.14f, 0.34f, 0.90f, 0.43f, 0.27f, 0.15f, 56);
+        box(ctx, px + 0.78f, 5.00f, 5.43f, 0.14f, 0.34f, 0.90f, 0.43f, 0.27f, 0.15f, 56);
+        box(ctx, px - 0.48f, 5.10f, 5.08f, 0.34f, 0.08f, 0.06f, 0.91f, 0.84f, 0.67f, 30);
+    }
+    taperedCylinder(ctx, x, 4.74f, 5.38f, 0.12f, 0.18f, 0.48f,
+                    0.46f, 0.30f, 0.18f, 16, 60);
+    texturedBox(ctx, tex.marble, 0.95f, x, 5.23f, 5.38f,
+                1.22f, 0.09f, 0.78f, 0.95f, 0.93f, 0.88f, 96);
+    for (float px : {-18.35f, -10.75f}) {
+        taperedCylinder(ctx, px, 4.70f, 5.16f, 0.31f, 0.37f, 0.50f,
+                        0.26f, 0.28f, 0.24f, 22, 40);
+        sphere(ctx, px, 5.52f, 5.16f, 0.34f, 0.52f, 0.34f, 0.12f, 0.38f, 0.18f, 25);
+        sphere(ctx, px - 0.13f, 5.34f, 5.20f, 0.22f, 0.30f, 0.22f, 0.15f, 0.43f, 0.21f, 25);
+    }
+    for (int i = 0; i <= 12; ++i) {
+        float px = -19.12f + i * 0.76f;
+        glowSphere(ctx, px, 4.84f, 6.43f, 0.035f,
+                   1.0f, 0.70f, 0.34f, 2.0f, 0.18f * glow);
+    }
+
     // New roof terrace and timber pergola make the wing a separate architectural mass.
     texturedBox(ctx, tex.limestone, 0.50f, x, 7.43f, z, 10.00f, 0.22f, 11.25f,
                 0.82f, 0.80f, 0.74f, 50);
@@ -839,6 +939,34 @@ void drawWestResidentialWing(const RenderContext& ctx) {
     box(ctx, -12.55f, 7.78f, 3.35f, 2.35f, 0.28f, 0.90f, 0.92f, 0.89f, 0.82f, 18);
     texturedBox(ctx, tex.marble, 0.85f, x, 7.86f, 2.55f, 1.85f, 0.09f, 0.78f,
                 0.94f, 0.92f, 0.87f, 82);
+
+    // Pergola lounge beneath the timber slats: sectional, daybeds and marble fire table.
+    texturedBox(ctx, tex.wood, 0.85f, x, 7.56f, -1.45f,
+                7.45f, 0.035f, 4.75f, 0.48f, 0.30f, 0.17f, 42);
+    box(ctx, x, 7.83f, -3.08f, 3.65f, 0.34f, 0.92f, 0.92f, 0.89f, 0.83f, 20);
+    box(ctx, x, 8.14f, -3.48f, 3.65f, 0.48f, 0.18f, 0.87f, 0.83f, 0.77f, 20);
+    for (float px : {-17.45f, -11.65f}) {
+        box(ctx, px, 7.83f, -1.30f, 1.45f, 0.34f, 1.65f, 0.88f, 0.84f, 0.78f, 20);
+        box(ctx, px, 8.14f, -1.72f, 1.45f, 0.48f, 0.18f, 0.83f, 0.79f, 0.73f, 20);
+    }
+    taperedCylinder(ctx, x, 7.58f, -1.78f, 0.18f, 0.26f, 0.62f,
+                    0.40f, 0.27f, 0.16f, 18, 58);
+    texturedBox(ctx, tex.marble, 0.9f, x, 8.22f, -1.78f,
+                1.72f, 0.10f, 1.05f, 0.94f, 0.92f, 0.86f, 90);
+    for (float px : {-16.55f, -14.55f, -12.55f}) {
+        cylinder(ctx, px, 9.55f, -1.45f, 0.025f, 0.46f, 0.60f, 0.47f, 0.28f, 10, 82);
+        glowSphere(ctx, px, 9.28f, -1.45f, 0.12f,
+                   1.0f, 0.76f, 0.42f, 2.8f, 0.30f * glow);
+    }
+    for (float px : {-18.55f, -10.55f}) {
+        taperedCylinder(ctx, px, 7.55f, 2.80f, 0.38f, 0.46f, 0.72f,
+                        0.36f, 0.32f, 0.24f, 18, 38);
+        sphere(ctx, px, 8.68f, 2.80f, 0.56f, 0.75f, 0.55f,
+               0.12f, 0.36f, 0.17f, 28);
+        sphere(ctx, px - 0.26f, 8.46f, 2.92f, 0.35f, 0.48f, 0.37f,
+               0.15f, 0.43f, 0.20f, 28);
+    }
+
     if (!ctx.shadowPass && glow > 0.12f) {
         box(ctx, x, 4.30f, 4.98f, 9.25f, 0.035f, 0.035f,
             1.0f, 0.76f, 0.38f, 68, 0.78f * glow, 0.50f * glow, 0.18f * glow);
