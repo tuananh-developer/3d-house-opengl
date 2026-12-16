@@ -18,11 +18,11 @@ public:
     }
 
 private:
-    float azimuth_ = 42.0F;
-    float elevation_ = 25.0F;
+    float azimuth_ = 142.0F;
+    float elevation_ = 24.0F;
     float distance_ = kDefaultDistance;
     float targetX_ = 0.0F;
-    float targetY_ = 2.2F;
-    float targetZ_ = 0.0F;
+    float targetY_ = 3.0F;
+    float targetZ_ = -0.8F;
 };
 }  // namespace house
