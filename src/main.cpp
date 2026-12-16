@@ -35,6 +35,8 @@ void drawScene() {
     house::drawTree(-7.2F, -1.2F, 1.05F);
     house::drawTree(7.4F, 1.0F, 1.15F);
     house::drawTree(-8.0F, 4.8F, 0.82F);
+    house::drawTree(-11.2F, -7.4F, 0.84F);
+    house::drawTree(11.4F, -7.1F, 0.90F);
     house::drawFence();
 }
 
@@ -83,7 +85,7 @@ void drawHud() {
 
     glColor3f(0.96F, 0.94F, 0.88F);
     drawText(34.0F, static_cast<float>(windowHeight) - 45.0F,
-             "3D HOUSE  |  OPENGL GRAPHICS DEMO", GLUT_BITMAP_HELVETICA_18);
+             "VILLA SHOWCASE  |  OPENGL GRAPHICS DEMO", GLUT_BITMAP_HELVETICA_18);
 
     glColor3f(0.77F, 0.83F, 0.89F);
     drawText(34.0F, static_cast<float>(windowHeight) - 73.0F,
@@ -114,6 +116,7 @@ void applyWorldLighting() {
     if (!lightingEnabled) {
         glDisable(GL_LIGHTING);
         glDisable(GL_LIGHT0);
+        glDisable(GL_LIGHT1);
         return;
     }
 
@@ -122,8 +125,10 @@ void applyWorldLighting() {
 
     // Set the light after the view transform so its position remains fixed
     // in world space instead of following the camera.
-    const GLfloat position[] = {-8.0F, 14.0F, 10.0F, 1.0F};
-    glLightfv(GL_LIGHT0, GL_POSITION, position);
+    const GLfloat keyPosition[] = {-7.0F, 16.0F, -10.0F, 1.0F};
+    const GLfloat fillPosition[] = {10.0F, 9.0F, 8.0F, 1.0F};
+    glLightfv(GL_LIGHT0, GL_POSITION, keyPosition);
+    glLightfv(GL_LIGHT1, GL_POSITION, fillPosition);
 }
 
 void display() {
@@ -254,7 +259,8 @@ void mouseMotion(int x, int y) {
 }
 
 void initializeOpenGL() {
-    glClearColor(0.55F, 0.75F, 0.88F, 1.0F);
+    // A calm blue-hour sky complements the warm architectural materials.
+    glClearColor(0.13F, 0.20F, 0.29F, 1.0F);
     glClearDepth(1.0);
     glEnable(GL_DEPTH_TEST);
     glDepthFunc(GL_LEQUAL);
@@ -263,15 +269,20 @@ void initializeOpenGL() {
     glEnable(GL_COLOR_MATERIAL);
     glColorMaterial(GL_FRONT_AND_BACK, GL_AMBIENT_AND_DIFFUSE);
 
-    const GLfloat ambient[] = {0.34F, 0.34F, 0.34F, 1.0F};
-    const GLfloat diffuse[] = {0.95F, 0.92F, 0.84F, 1.0F};
-    const GLfloat specular[] = {0.65F, 0.65F, 0.65F, 1.0F};
+    const GLfloat ambient[] = {0.28F, 0.29F, 0.32F, 1.0F};
+    const GLfloat keyDiffuse[] = {1.0F, 0.84F, 0.68F, 1.0F};
+    const GLfloat keySpecular[] = {0.62F, 0.54F, 0.43F, 1.0F};
+    const GLfloat fillDiffuse[] = {0.24F, 0.34F, 0.48F, 1.0F};
+    const GLfloat fillSpecular[] = {0.16F, 0.21F, 0.30F, 1.0F};
 
     glLightModelfv(GL_LIGHT_MODEL_AMBIENT, ambient);
     glLightModeli(GL_LIGHT_MODEL_LOCAL_VIEWER, GL_TRUE);
-    glLightfv(GL_LIGHT0, GL_DIFFUSE, diffuse);
-    glLightfv(GL_LIGHT0, GL_SPECULAR, specular);
+    glLightfv(GL_LIGHT0, GL_DIFFUSE, keyDiffuse);
+    glLightfv(GL_LIGHT0, GL_SPECULAR, keySpecular);
+    glLightfv(GL_LIGHT1, GL_DIFFUSE, fillDiffuse);
+    glLightfv(GL_LIGHT1, GL_SPECULAR, fillSpecular);
     glEnable(GL_LIGHT0);
+    glEnable(GL_LIGHT1);
     glEnable(GL_LIGHTING);
 }
 
