@@ -1,0 +1,19 @@
+Start testing: Dec 16 09:39 +07
+----------------------------------------------------------
+1/1 Testing: camera-behavior
+1/1 Test: camera-behavior
+Command: "/mnt/Data/Project/3d-house-opengl/build-showcase/camera-tests"
+Directory: /mnt/Data/Project/3d-house-opengl/build-showcase
+"camera-behavior" start time: Dec 16 09:39 +07
+Output:
+----------------------------------------------------------
+All camera behavior tests passed.
+<end of output>
+Test time =   0.00 sec
+----------------------------------------------------------
+Test Passed.
+"camera-behavior" end time: Dec 16 09:39 +07
+"camera-behavior" time elapsed: 00:00:00
+----------------------------------------------------------
+
+End testing: Dec 16 09:39 +07
