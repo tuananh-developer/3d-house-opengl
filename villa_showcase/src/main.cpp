@@ -15,11 +15,11 @@ namespace {
 using namespace aurelia;
 
 // Smooth damped camera state
-float camYaw = 35.0f, camPitch = 21.0f, camDist = 48.0f;
-float targetX = 0.9f, targetY = 3.8f, targetZ = 1.8f;
+float camYaw = 34.0f, camPitch = 22.0f, camDist = 72.0f;
+float targetX = 1.0f, targetY = 4.6f, targetZ = 2.8f;
 
-float goalYaw = 35.0f, goalPitch = 21.0f, goalDist = 48.0f;
-float goalTargetX = 0.9f, goalTargetY = 3.8f, goalTargetZ = 1.8f;
+float goalYaw = 34.0f, goalPitch = 22.0f, goalDist = 72.0f;
+float goalTargetX = 1.0f, goalTargetY = 4.6f, goalTargetZ = 2.8f;
 
 int mouseX = 0, mouseY = 0;
 bool orbiting = false;
@@ -53,7 +53,7 @@ SunConfig getSunConfig(LightingMode mode, float timeSec) {
         cfg.fillDiffuse[0] = 0.30f; cfg.fillDiffuse[1] = 0.42f; cfg.fillDiffuse[2] = 0.62f; cfg.fillDiffuse[3] = 1.0f;
         cfg.ambient[0] = 0.56f; cfg.ambient[1] = 0.59f; cfg.ambient[2] = 0.65f; cfg.ambient[3] = 1.0f;
         cfg.fogColor[0] = 0.72f; cfg.fogColor[1] = 0.83f; cfg.fogColor[2] = 0.90f; cfg.fogColor[3] = 1.0f;
-        cfg.fogDensity = 0.0052f;
+        cfg.fogDensity = 0.0036f;
         cfg.shadowAlpha = 0.28f;
     } else if (mode == LightingMode::Sunset) {
         cfg.pos[0] = -26.0f; cfg.pos[1] = 11.5f; cfg.pos[2] = 14.0f; cfg.pos[3] = 0.0f;
@@ -61,7 +61,7 @@ SunConfig getSunConfig(LightingMode mode, float timeSec) {
         cfg.fillDiffuse[0] = 0.34f; cfg.fillDiffuse[1] = 0.24f; cfg.fillDiffuse[2] = 0.44f; cfg.fillDiffuse[3] = 1.0f;
         cfg.ambient[0] = 0.38f; cfg.ambient[1] = 0.30f; cfg.ambient[2] = 0.36f; cfg.ambient[3] = 1.0f;
         cfg.fogColor[0] = 0.78f; cfg.fogColor[1] = 0.46f; cfg.fogColor[2] = 0.38f; cfg.fogColor[3] = 1.0f;
-        cfg.fogDensity = 0.0068f;
+        cfg.fogDensity = 0.0046f;
         cfg.shadowAlpha = 0.32f;
     } else {
         // Starlit evening moonlight + warm architectural lights
@@ -72,7 +72,7 @@ SunConfig getSunConfig(LightingMode mode, float timeSec) {
         cfg.fillDiffuse[0] = 0.14f; cfg.fillDiffuse[1] = 0.20f; cfg.fillDiffuse[2] = 0.36f; cfg.fillDiffuse[3] = 1.0f;
         cfg.ambient[0] = 0.16f; cfg.ambient[1] = 0.19f; cfg.ambient[2] = 0.28f; cfg.ambient[3] = 1.0f;
         cfg.fogColor[0] = 0.04f; cfg.fogColor[1] = 0.06f; cfg.fogColor[2] = 0.13f; cfg.fogColor[3] = 1.0f;
-        cfg.fogDensity = 0.0072f;
+        cfg.fogDensity = 0.0050f;
         cfg.shadowAlpha = 0.16f;
     }
     return cfg;
@@ -187,7 +187,7 @@ void drawBitmapText(float x, float y, void* font, const char* text) {
 }
 
 void drawHud() {
-    if (!showHud) return;
+    if (!showHud && !cinematicTour) return;
 
     glDisable(GL_LIGHTING);
     glDisable(GL_FOG);
@@ -203,41 +203,60 @@ void drawHud() {
     glPushMatrix();
     glLoadIdentity();
 
-    // Sleek translucent top header pill
-    glColor4f(0.04f, 0.06f, 0.11f, 0.62f);
-    glBegin(GL_QUADS);
-    glVertex2f(18, 772); glVertex2f(640, 772);
-    glVertex2f(640, 834); glVertex2f(18, 834);
-    glEnd();
-    glColor4f(0.92f, 0.78f, 0.48f, 0.55f);
-    glLineWidth(1.5f);
-    glBegin(GL_LINES);
-    glVertex2f(18, 772); glVertex2f(640, 772);
-    glEnd();
+    if (cinematicTour) {
+        // Sleek widescreen cinema letterbox matte bars during drone tour
+        glColor4f(0.02f, 0.03f, 0.05f, 0.78f);
+        glBegin(GL_QUADS);
+        glVertex2f(0, 792); glVertex2f(1280, 792);
+        glVertex2f(1280, 850); glVertex2f(0, 850);
+        glVertex2f(0, 0); glVertex2f(1280, 0);
+        glVertex2f(1280, 52); glVertex2f(0, 52);
+        glEnd();
+        glColor4f(0.92f, 0.76f, 0.42f, 0.45f);
+        glLineWidth(1.2f);
+        glBegin(GL_LINES);
+        glVertex2f(0, 792); glVertex2f(1280, 792);
+        glVertex2f(0, 52); glVertex2f(1280, 52);
+        glEnd();
+    }
 
-    const char* modeLabel = "DAYLIGHT";
-    if (gCtx.mode == LightingMode::Sunset) modeLabel = "GOLDEN HOUR SUNSET";
-    else if (gCtx.mode == LightingMode::Evening) modeLabel = "STARLIT EVENING";
+    if (showHud) {
+        // Sleek translucent top header pill
+        glColor4f(0.04f, 0.06f, 0.11f, 0.62f);
+        glBegin(GL_QUADS);
+        glVertex2f(18, 772); glVertex2f(640, 772);
+        glVertex2f(640, 834); glVertex2f(18, 834);
+        glEnd();
+        glColor4f(0.92f, 0.78f, 0.48f, 0.55f);
+        glLineWidth(1.5f);
+        glBegin(GL_LINES);
+        glVertex2f(18, 772); glVertex2f(640, 772);
+        glEnd();
 
-    char header[160];
-    std::snprintf(header, sizeof(header), "AURELIA  //  PRIVATE ESTATE   |   %s%s",
-                  modeLabel, cinematicTour ? "   [CINEMATIC TOUR]" : "");
-    glColor3f(0.98f, 0.93f, 0.82f);
-    drawBitmapText(32, 810, GLUT_BITMAP_HELVETICA_18, header);
+        const char* modeLabel = "DAYLIGHT";
+        if (gCtx.mode == LightingMode::Sunset) modeLabel = "GOLDEN HOUR SUNSET";
+        else if (gCtx.mode == LightingMode::Evening) modeLabel = "STARLIT EVENING";
 
-    glColor3f(0.76f, 0.82f, 0.90f);
-    drawBitmapText(32, 784, GLUT_BITMAP_8_BY_13,
-                   "1-9: CAMERAS   C: TOUR   D: SKY   SPACE: PAUSE   T: TEXTURES   H: HUD");
+        char header[160];
+        std::snprintf(header, sizeof(header), "AURELIA  //  PRIVATE ESTATE   |   %s%s",
+                      modeLabel, cinematicTour ? "   [CINEMATIC TOUR]" : "");
+        glColor3f(0.98f, 0.93f, 0.82f);
+        drawBitmapText(32, 810, GLUT_BITMAP_HELVETICA_18, header);
 
-    // Subtle bottom controls bar
-    glColor4f(0.04f, 0.06f, 0.11f, 0.52f);
-    glBegin(GL_QUADS);
-    glVertex2f(18, 16); glVertex2f(770, 16);
-    glVertex2f(770, 44); glVertex2f(18, 44);
-    glEnd();
-    glColor3f(0.84f, 0.87f, 0.92f);
-    drawBitmapText(30, 25, GLUT_BITMAP_8_BY_13,
-                   "LEFT DRAG: ORBIT   RIGHT DRAG / ARROWS: PAN   WHEEL: ZOOM   V: WIREFRAME   R: RESET   Q: QUIT");
+        glColor3f(0.76f, 0.82f, 0.90f);
+        drawBitmapText(32, 784, GLUT_BITMAP_8_BY_13,
+                       "1-9: CAMERAS   C: TOUR   D: SKY   SPACE: PAUSE   T: TEXTURES   H: HUD");
+
+        // Subtle bottom controls bar
+        glColor4f(0.04f, 0.06f, 0.11f, 0.52f);
+        glBegin(GL_QUADS);
+        glVertex2f(18, 16); glVertex2f(770, 16);
+        glVertex2f(770, 44); glVertex2f(18, 44);
+        glEnd();
+        glColor3f(0.84f, 0.87f, 0.92f);
+        drawBitmapText(30, 25, GLUT_BITMAP_8_BY_13,
+                       "LEFT DRAG: ORBIT   RIGHT DRAG / ARROWS: PAN   WHEEL: ZOOM   V: WIREFRAME   R: RESET   Q: QUIT");
+    }
 
     glPopMatrix();
     glMatrixMode(GL_PROJECTION);
@@ -252,29 +271,29 @@ void drawHud() {
 void setCameraPreset(int id) {
     cinematicTour = false;
     switch (id) {
-        case 1:  // Hero 3/4 Billionaire Estate View
-            goalYaw = 35.0f; goalPitch = 21.0f; goalDist = 48.0f;
-            goalTargetX = 0.9f; goalTargetY = 3.8f; goalTargetZ = 1.8f;
+        case 1:  // Hero 3/4 Mega-Compound Overview
+            goalYaw = 34.0f; goalPitch = 22.0f; goalDist = 72.0f;
+            goalTargetX = 1.0f; goalTargetY = 4.6f; goalTargetZ = 2.8f;
             break;
-        case 2:  // Infinity Pool, Cabana & Fire-Bowls
-            goalYaw = -34.0f; goalPitch = 19.0f; goalDist = 24.0f;
-            goalTargetX = -13.2f; goalTargetY = 1.4f; goalTargetZ = 10.5f;
+        case 2:  // Olympic Infinity Pool, Dual Cabanas & Fire-Bowls
+            goalYaw = -34.0f; goalPitch = 20.0f; goalDist = 30.0f;
+            goalTargetX = -16.5f; goalTargetY = 1.6f; goalTargetZ = 13.0f;
             break;
-        case 3:  // Grand 3-Storey Atrium & Ceremonial Bridge
-            goalYaw = 2.0f; goalPitch = 13.0f; goalDist = 25.0f;
-            goalTargetX = 0.40f; goalTargetY = 4.2f; goalTargetZ = 3.2f;
+        case 3:  // Grand Porte-Cochere, 4-Tier Atrium & Ceremonial Bridge
+            goalYaw = 2.0f; goalPitch = 14.0f; goalDist = 28.0f;
+            goalTargetX = 0.40f; goalTargetY = 4.8f; goalTargetZ = 3.5f;
             break;
-        case 4:  // Helipad & 2-Car Supercar Gallery
-            goalYaw = 48.0f; goalPitch = 22.0f; goalDist = 23.0f;
-            goalTargetX = 15.9f; goalTargetY = 3.8f; goalTargetZ = 0.8f;
+        case 4:  // Helipad, VIP Lounge & 3-Car Supercar Gallery
+            goalYaw = 46.0f; goalPitch = 22.0f; goalDist = 29.0f;
+            goalTargetX = 18.2f; goalTargetY = 4.0f; goalTargetZ = 0.6f;
             break;
         case 5:  // Aerial Bird's-Eye Estate Overview
-            goalYaw = 28.0f; goalPitch = 48.0f; goalDist = 58.5f;
-            goalTargetX = 0.9f; goalTargetY = 2.0f; goalTargetZ = 1.0f;
+            goalYaw = 28.0f; goalPitch = 48.0f; goalDist = 78.0f;
+            goalTargetX = 0.0f; goalTargetY = 2.5f; goalTargetZ = 2.0f;
             break;
-        case 6:  // Rear Loggia & Sunken Fire-Pit Lounge
-            goalYaw = 152.0f; goalPitch = 19.0f; goalDist = 28.0f;
-            goalTargetX = 0.0f; goalTargetY = 2.6f; goalTargetZ = -7.5f;
+        case 6:  // Rear Loggia, Marble Gazebo & Championship Tennis Court
+            goalYaw = 145.0f; goalPitch = 24.0f; goalDist = 42.0f;
+            goalTargetX = 4.0f; goalTargetY = 2.8f; goalTargetZ = -13.0f;
             break;
         case 7:  // Close-Up Inside Living Salon, Piano & Foyer
             goalYaw = -16.0f; goalPitch = 11.0f; goalDist = 15.0f;
@@ -284,9 +303,9 @@ void setCameraPreset(int id) {
             goalYaw = 68.0f; goalPitch = 42.0f; goalDist = 7.2f;
             goalTargetX = -14.70f; goalTargetY = 0.34f; goalTargetZ = -10.30f;
             break;
-        case 9:  // West Pavilion Conservatory & Guest Suite
-            goalYaw = 4.0f; goalPitch = 16.0f; goalDist = 10.8f;
-            goalTargetX = -14.55f; goalTargetY = 2.25f; goalTargetZ = -0.30f;
+        case 9:  // West Residential Wing & Wellness Spa Pavilion
+            goalYaw = -18.0f; goalPitch = 18.0f; goalDist = 24.0f;
+            goalTargetX = -19.5f; goalTargetY = 2.8f; goalTargetZ = -0.3f;
             break;
         default:
             break;
@@ -306,11 +325,11 @@ void updateIdle() {
 
     if (cinematicTour) {
         goalYaw += dt * 11.0f;
-        goalPitch = 20.0f + 6.5f * std::sin(animTime * 0.32f);
-        goalDist = 44.0f + 7.5f * std::cos(animTime * 0.22f);
-        goalTargetX = 0.9f;
-        goalTargetY = 3.6f;
-        goalTargetZ = 1.2f;
+        goalPitch = 21.0f + 6.5f * std::sin(animTime * 0.32f);
+        goalDist = 60.0f + 10.0f * std::cos(animTime * 0.22f);
+        goalTargetX = -0.5f;
+        goalTargetY = 4.2f;
+        goalTargetZ = 2.0f;
     }
 
     // Exponential smoothing for silky camera interpolation
@@ -377,7 +396,7 @@ void reshape(int w, int h) {
     glViewport(0, 0, windowW, windowH);
     glMatrixMode(GL_PROJECTION);
     glLoadIdentity();
-    gluPerspective(45.0, static_cast<double>(windowW) / windowH, 0.1, 240.0);
+    gluPerspective(45.0, static_cast<double>(windowW) / windowH, 0.1, 340.0);
     glMatrixMode(GL_MODELVIEW);
 }
 
@@ -393,9 +412,9 @@ void mouse(int button, int state, int x, int y) {
         mouseX = x;
         mouseY = y;
     } else if (button == 3 && state == GLUT_DOWN) {
-        goalDist = std::max(11.0f, goalDist - 1.8f);
+        goalDist = std::max(7.0f, goalDist - 2.2f);
     } else if (button == 4 && state == GLUT_DOWN) {
-        goalDist = std::min(78.0f, goalDist + 1.8f);
+        goalDist = std::min(130.0f, goalDist + 2.2f);
     }
 }
 
@@ -415,8 +434,8 @@ void motion(int x, int y) {
         const float fwdX = std::sin(ya);
         const float fwdZ = std::cos(ya);
         const float panScale = camDist * 0.0014f;
-        goalTargetX = std::clamp(goalTargetX - (rightX * dx + fwdX * dy) * panScale, -25.0f, 25.0f);
-        goalTargetZ = std::clamp(goalTargetZ - (rightZ * dx + fwdZ * dy) * panScale, -22.0f, 22.0f);
+        goalTargetX = std::clamp(goalTargetX - (rightX * dx + fwdX * dy) * panScale, -36.0f, 36.0f);
+        goalTargetZ = std::clamp(goalTargetZ - (rightZ * dx + fwdZ * dy) * panScale, -32.0f, 32.0f);
     }
 }
 
@@ -442,17 +461,17 @@ void specialKeys(int key, int, int) {
     const float fwdX = -std::sin(ya), fwdZ = -std::cos(ya);
     const float step = 1.2f;
     if (key == GLUT_KEY_LEFT) {
-        goalTargetX = std::clamp(goalTargetX - rightX * step, -25.0f, 25.0f);
-        goalTargetZ = std::clamp(goalTargetZ - rightZ * step, -22.0f, 22.0f);
+        goalTargetX = std::clamp(goalTargetX - rightX * step, -36.0f, 36.0f);
+        goalTargetZ = std::clamp(goalTargetZ - rightZ * step, -32.0f, 32.0f);
     } else if (key == GLUT_KEY_RIGHT) {
-        goalTargetX = std::clamp(goalTargetX + rightX * step, -25.0f, 25.0f);
-        goalTargetZ = std::clamp(goalTargetZ + rightZ * step, -22.0f, 22.0f);
+        goalTargetX = std::clamp(goalTargetX + rightX * step, -36.0f, 36.0f);
+        goalTargetZ = std::clamp(goalTargetZ + rightZ * step, -32.0f, 32.0f);
     } else if (key == GLUT_KEY_UP) {
-        goalTargetX = std::clamp(goalTargetX + fwdX * step, -25.0f, 25.0f);
-        goalTargetZ = std::clamp(goalTargetZ + fwdZ * step, -22.0f, 22.0f);
+        goalTargetX = std::clamp(goalTargetX + fwdX * step, -36.0f, 36.0f);
+        goalTargetZ = std::clamp(goalTargetZ + fwdZ * step, -32.0f, 32.0f);
     } else if (key == GLUT_KEY_DOWN) {
-        goalTargetX = std::clamp(goalTargetX - fwdX * step, -25.0f, 25.0f);
-        goalTargetZ = std::clamp(goalTargetZ - fwdZ * step, -22.0f, 22.0f);
+        goalTargetX = std::clamp(goalTargetX - fwdX * step, -36.0f, 36.0f);
+        goalTargetZ = std::clamp(goalTargetZ - fwdZ * step, -32.0f, 32.0f);
     }
 }
 
@@ -467,6 +486,9 @@ int main(int argc, char** argv) {
 
     glEnable(GL_DEPTH_TEST);
     glEnable(GL_MULTISAMPLE);
+    glEnable(GL_LINE_SMOOTH);
+    glHint(GL_LINE_SMOOTH_HINT, GL_NICEST);
+    glEnable(GL_POINT_SMOOTH);
     initTextures();
 
     glutDisplayFunc(display);

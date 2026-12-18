@@ -252,12 +252,21 @@ void drawInteriors(const RenderContext& ctx) {
     box(ctx, 0.0f, 10.35f, 0.0f, 13.6f, 0.05f, 6.6f,
         0.98f, 0.80f, 0.48f, 45, 0.88f * emitScale, 0.56f * emitScale, 0.22f * emitScale);
 
-    // --- GRAND FOYER: Imperial Split Staircase, Foyer Pedestal Table & 3-Tier Chandelier ---
+    // --- GRAND FOYER: Imperial Split Staircase, Railings, Centerpiece & 5-Tier Chandelier ---
     for (int s = 0; s < 8; ++s) {
         float t = static_cast<float>(s) / 7.0f;
-        texturedBox(ctx, tex.marble, 0.8f, 0.35f, 0.78f + t * 1.65f, 0.6f - t * 2.1f,
+        float sy = 0.78f + t * 1.65f;
+        float sz = 0.6f - t * 2.1f;
+        texturedBox(ctx, tex.marble, 0.8f, 0.35f, sy, sz,
                     1.90f, 0.14f, 0.44f, 0.93f, 0.90f, 0.85f, 75);
+        // Champagne-gold balusters along lower flight
+        cylinder(ctx, -0.56f, sy + 0.07f, sz, 0.022f, 0.84f, 0.88f, 0.70f, 0.28f, 8, 105);
+        cylinder(ctx, 1.26f, sy + 0.07f, sz, 0.022f, 0.84f, 0.88f, 0.70f, 0.28f, 8, 105);
     }
+    // Sloped gold handrails for lower flight
+    line3(ctx, {-0.56f, 1.68f, 0.60f}, {-0.56f, 3.34f, -1.50f}, 3.0f, 0.90f, 0.72f, 0.30f);
+    line3(ctx, {1.26f, 1.68f, 0.60f}, {1.26f, 3.34f, -1.50f}, 3.0f, 0.90f, 0.72f, 0.30f);
+
     texturedBox(ctx, tex.marble, 0.8f, 0.35f, 2.48f, -1.75f, 3.6f, 0.16f, 1.4f, 0.93f, 0.90f, 0.85f, 75);
     for (int side : {-1, 1}) {
         for (int s = 0; s < 7; ++s) {
@@ -266,8 +275,17 @@ void drawInteriors(const RenderContext& ctx) {
             float sy = 2.66f + t * 1.62f;
             texturedBox(ctx, tex.marble, 0.8f, sx, sy, -1.75f, 0.38f, 0.14f, 1.20f,
                         0.93f, 0.90f, 0.85f, 75);
+            cylinder(ctx, sx, sy + 0.07f, -1.18f, 0.02f, 0.80f, 0.88f, 0.70f, 0.28f, 8, 105);
         }
     }
+    // Level 2 & Level 3 Atrium Mezzanine Gold Balustrades + Level 3 Sky-Bridge
+    box(ctx, 0.15f, 5.18f, -1.42f, 5.5f, 0.06f, 0.07f, 0.88f, 0.70f, 0.28f, 105);
+    for (int i = 0; i <= 10; ++i) {
+        box(ctx, -2.5f + i * 0.53f, 4.80f, -1.42f, 0.04f, 0.74f, 0.04f, 0.86f, 0.68f, 0.28f, 100);
+    }
+    texturedBox(ctx, tex.marble, 0.6f, 0.10f, 7.45f, -0.85f, 4.8f, 0.16f, 1.35f, 0.92f, 0.89f, 0.84f, 82);
+    box(ctx, 0.10f, 8.24f, -0.22f, 4.7f, 0.055f, 0.065f, 0.88f, 0.70f, 0.28f, 105);
+
     // Round Marble Foyer Centerpiece Table + Floral Urn under Chandelier
     taperedCylinder(ctx, 0.35f, 0.69f, 2.65f, 0.34f, 0.22f, 0.76f, 0.90f, 0.87f, 0.82f, 18, 75);
     cylinder(ctx, 0.35f, 1.44f, 2.65f, 0.78f, 0.08f, 0.94f, 0.91f, 0.86f, 22, 85);
@@ -276,18 +294,21 @@ void drawInteriors(const RenderContext& ctx) {
     drawIndoorPlant(ctx, -1.95f, 0.69f, 3.55f, 1.05f);
     drawIndoorPlant(ctx, 2.65f, 0.69f, 3.55f, 1.05f);
 
-    // Monumental 3-Tier Crystal & Gold Chandelier (y = 4.6 .. 9.6)
-    cylinder(ctx, 0.35f, 5.10f, 1.6f, 0.03f, 5.20f, 0.86f, 0.70f, 0.28f, 10, 100);
-    const float tiers[3][2] = {{6.75f, 0.98f}, {5.95f, 0.74f}, {5.20f, 0.48f}};
-    for (int tIdx = 0; tIdx < 3; ++tIdx) {
+    // Monumental 5-Tier Cascading Crystal & Gold Chandelier (y = 4.3 .. 10.2)
+    cylinder(ctx, 0.35f, 4.25f, 1.6f, 0.035f, 6.05f, 0.86f, 0.70f, 0.28f, 12, 105);
+    const float tiers[5][2] = {{8.35f, 1.18f}, {7.45f, 0.98f}, {6.45f, 0.78f}, {5.45f, 0.56f}, {4.55f, 0.34f}};
+    for (int tIdx = 0; tIdx < 5; ++tIdx) {
         float ty = tiers[tIdx][0];
         float tr = tiers[tIdx][1];
-        torusRing(ctx, 0.35f, ty, 1.6f, 0.035f, tr, 0.88f, 0.74f, 0.32f, 10, 24, 105);
-        int bulbs = 10 - tIdx * 2;
+        torusRing(ctx, 0.35f, ty, 1.6f, 0.035f, tr, 0.88f, 0.74f, 0.32f, 10, 26, 105);
+        int bulbs = 12 - tIdx * 2;
         for (int i = 0; i < bulbs; ++i) {
             float a = 2.0f * PI * static_cast<float>(i) / bulbs + tIdx * 0.3f;
-            glowSphere(ctx, 0.35f + std::cos(a) * tr, ty + 0.06f, 1.6f + std::sin(a) * tr,
-                       0.065f, 1.0f, 0.88f, 0.56f, 2.7f, 0.30f * (0.4f + 0.6f * glow));
+            float bx = 0.35f + std::cos(a) * tr;
+            float bz = 1.6f + std::sin(a) * tr;
+            glowSphere(ctx, bx, ty + 0.06f, bz, 0.065f, 1.0f, 0.88f, 0.56f, 2.7f, 0.30f * (0.4f + 0.6f * glow));
+            // Crystal drop prism below each bulb
+            cylinder(ctx, bx, ty - 0.18f, bz, 0.014f, 0.16f, 0.92f, 0.96f, 1.0f, 6, 120);
         }
     }
 
@@ -320,7 +341,7 @@ void drawInteriors(const RenderContext& ctx) {
     box(ctx, -5.8f, 0.84f, -0.5f, 1.45f, 0.30f, 0.75f, 0.86f, 0.68f, 0.28f, 95);
     sphere(ctx, -5.8f, 1.22f, -0.5f, 0.20f, 0.16f, 0.20f, 0.94f, 0.36f, 0.48f, 24);
 
-    // Glossy Black Baby Grand Piano with open lid, brass strings & leather bench
+    // Glossy Black Baby Grand Piano with open lid, music stand, brass strings & leather bench
     box(ctx, -4.3f, 1.36f, 3.05f, 1.55f, 0.22f, 1.95f, 0.04f, 0.045f, 0.055f, 115);
     glPushMatrix();
     glTranslatef(-4.95f, 1.48f, 3.05f);
@@ -329,11 +350,25 @@ void drawInteriors(const RenderContext& ctx) {
     glPopMatrix();
     box(ctx, -4.3f, 1.48f, 2.95f, 1.15f, 0.04f, 1.40f, 0.86f, 0.68f, 0.26f, 100);  // Brass soundboard
     box(ctx, -4.3f, 1.24f, 3.82f, 1.36f, 0.06f, 0.34f, 0.96f, 0.95f, 0.90f, 60);   // Piano keys
+    box(ctx, -4.3f, 1.58f, 3.62f, 0.54f, 0.30f, 0.04f, 0.96f, 0.95f, 0.90f, 30);   // Sheet music stand
     box(ctx, -4.3f, 1.08f, 4.38f, 0.95f, 0.10f, 0.42f, 0.24f, 0.14f, 0.08f, 45);   // Piano bench
     for (float lx : {-4.90f, -3.70f}) {
         cylinder(ctx, lx, 0.68f, 2.30f, 0.04f, 0.60f, 0.06f, 0.06f, 0.07f, 8, 90);
         cylinder(ctx, lx, 0.68f, 3.70f, 0.04f, 0.60f, 0.06f, 0.06f, 0.07f, 8, 90);
     }
+    // Gold & Crystal Bar Cart beside the Piano + End Tables with Table Lamps beside Sofa
+    box(ctx, -2.75f, 1.05f, 3.65f, 0.85f, 0.04f, 0.52f, 0.88f, 0.70f, 0.28f, 105);
+    box(ctx, -2.75f, 1.42f, 3.65f, 0.85f, 0.04f, 0.52f, 0.88f, 0.70f, 0.28f, 105);
+    cylinder(ctx, -2.90f, 1.46f, 3.65f, 0.06f, 0.24f, 0.24f, 0.52f, 0.62f, 10, 115);
+    cylinder(ctx, -2.60f, 1.46f, 3.65f, 0.055f, 0.28f, 0.76f, 0.24f, 0.12f, 10, 115);
+    for (float ex : {-8.05f, -3.55f}) {
+        texturedBox(ctx, tex.marble, 0.9f, ex, 0.96f, -2.25f, 0.62f, 0.56f, 0.62f, 0.92f, 0.89f, 0.84f, 82);
+        cylinder(ctx, ex, 1.26f, -2.25f, 0.05f, 0.34f, 0.88f, 0.70f, 0.28f, 10, 98);
+        glowSphere(ctx, ex, 1.66f, -2.25f, 0.14f, 1.0f, 0.82f, 0.48f, 2.3f, 0.28f * emitScale);
+    }
+    // Framed Golden Abstract Art on Living Salon Rear Wall
+    box(ctx, -5.8f, 2.55f, -4.60f, 2.65f, 1.45f, 0.08f, 0.88f, 0.70f, 0.28f, 100);
+    box(ctx, -5.8f, 2.55f, -4.54f, 2.42f, 1.24f, 0.03f, 0.84f, 0.48f, 0.26f, 32);
     cylinder(ctx, -7.8f, 0.70f, 2.6f, 0.04f, 2.05f, 0.86f, 0.68f, 0.28f, 10, 95);
     glowSphere(ctx, -7.6f, 2.78f, 2.4f, 0.22f, 1.0f, 0.84f, 0.52f, 2.4f, 0.28f * (0.4f + 0.6f * glow));
     drawIndoorPlant(ctx, -8.4f, 0.70f, 3.9f, 1.15f);
@@ -359,16 +394,27 @@ void drawInteriors(const RenderContext& ctx) {
     box(ctx, 5.8f, 3.10f, 1.9f, 2.9f, 0.08f, 0.16f,
         0.95f, 0.78f, 0.44f, 95, 0.85f * emitScale, 0.60f * emitScale, 0.25f * emitScale);
 
-    // Marble Waterfall Kitchen Island + Bar Stools + Illuminated Wine Wall (z = -1.6 .. -4.2)
+    // Marble Waterfall Kitchen Island + Bar Stools + Hanging Pot Rack + Illuminated Wine Wall
     texturedBox(ctx, tex.marble, 0.7f, 5.8f, 1.18f, -1.65f, 4.2f, 0.98f, 1.15f, 0.94f, 0.92f, 0.88f, 88);
+    // Hanging brass pot & glass rack over kitchen island
+    box(ctx, 5.8f, 3.18f, -1.65f, 2.4f, 0.05f, 0.75f, 0.88f, 0.70f, 0.28f, 105);
+    for (float px : {5.0f, 5.8f, 6.6f}) {
+        cylinder(ctx, px, 2.92f, -1.65f, 0.14f, 0.16f, 0.78f, 0.44f, 0.20f, 12, 100);
+    }
     for (int i = 0; i < 4; ++i) {
         float sx = 4.35f + i * 0.96f;
         cylinder(ctx, sx, 0.68f, -0.78f, 0.05f, 0.68f, 0.86f, 0.68f, 0.28f, 10, 95);
         cylinder(ctx, sx, 1.36f, -0.78f, 0.24f, 0.10f, 0.24f, 0.18f, 0.14f, 14, 30);
     }
     texturedBox(ctx, tex.wood, 0.7f, 5.8f, 2.25f, -4.15f, 5.4f, 3.10f, 0.70f, 0.36f, 0.22f, 0.12f, 45);
-    // Backlit Wine Display Cellar on Right Wall (x = 8.9)
+    // Backlit Wine Display Cellar with bottle rows on Right Wall (x = 8.9)
     drawBookshelf(ctx, 8.95f, 0.70f, 0.6f, 0.38f, 3.0f, 3.4f, true, emitScale);
+    for (int wy = 0; wy < 3; ++wy) {
+        for (int wz = 0; wz < 6; ++wz) {
+            cylinder(ctx, 8.75f, 1.15f + wy * 0.72f, -0.55f + wz * 0.46f, 0.045f, 0.26f,
+                     (wz % 2) ? 0.10f : 0.42f, (wz % 2) ? 0.34f : 0.08f, 0.12f, 8, 105);
+        }
+    }
     drawIndoorPlant(ctx, 8.4f, 0.70f, 3.9f, 1.10f);
 
     // --- LEVEL 2 LEFT MASTER SUITE: Canopy Bed, Wardrobe, Vanity & Balcony Daybed ---
@@ -385,8 +431,10 @@ void drawInteriors(const RenderContext& ctx) {
     box(ctx, -6.0f, 4.72f, -0.25f, 2.1f, 0.42f, 0.55f, 0.86f, 0.82f, 0.74f, 18);  // Bed-end bench
     glowSphere(ctx, -7.65f, 5.22f, -3.0f, 0.15f, 1.0f, 0.78f, 0.42f, 2.2f, 0.28f * (0.4f + 0.6f * glow));
     glowSphere(ctx, -4.35f, 5.22f, -3.0f, 0.15f, 1.0f, 0.78f, 0.42f, 2.2f, 0.28f * (0.4f + 0.6f * glow));
-    // Wardrobe & window reading corner + Level 2 Left Balcony Loungers
+    // Wardrobe, vanity desk with backlit round brass mirror, chaise & balcony daybed
     drawBookshelf(ctx, -8.85f, 4.45f, 1.6f, 0.42f, 2.5f, 3.0f, true, emitScale);
+    texturedBox(ctx, tex.wood, 0.8f, -6.4f, 4.86f, 3.45f, 1.65f, 0.68f, 0.55f, 0.46f, 0.28f, 0.15f, 48);
+    torusRing(ctx, -6.4f, 5.75f, 3.68f, 0.03f, 0.46f, 0.88f, 0.70f, 0.28f, 10, 24, 105);
     box(ctx, -4.8f, 4.82f, 2.6f, 1.45f, 0.46f, 0.95f, 0.20f, 0.42f, 0.48f, 20);  // Chaise lounge
     box(ctx, -6.0f, 4.55f, 5.85f, 2.2f, 0.32f, 1.05f, 0.94f, 0.92f, 0.87f, 16); // Balcony daybed
     drawIndoorPlant(ctx, -8.3f, 4.45f, 3.8f, 0.95f);
@@ -410,13 +458,43 @@ void drawInteriors(const RenderContext& ctx) {
     box(ctx, 6.05f, 4.55f, 5.85f, 2.2f, 0.32f, 1.05f, 0.94f, 0.92f, 0.87f, 16); // Balcony daybed
 
     // --- LEVEL 3 PENTHOUSE SKY LOUNGE, HOME CINEMA & ONYX COCKTAIL BAR ---
-    // Left Penthouse Cinema & Velvet Sky Lounge
+    // Left Penthouse Cinema & Velvet Sky Lounge + Brass Ring Chandelier
     box(ctx, -4.6f, 7.56f, 0.4f, 4.4f, 0.03f, 4.4f, 0.72f, 0.68f, 0.62f, 10);
     box(ctx, -4.6f, 7.82f, 1.2f, 3.2f, 0.44f, 1.08f, 0.22f, 0.34f, 0.46f, 20);  // Navy velvet sofa
     box(ctx, -5.8f, 7.82f, 0.0f, 1.05f, 0.44f, 2.20f, 0.22f, 0.34f, 0.46f, 20);
     texturedBox(ctx, tex.marble, 0.9f, -4.4f, 7.94f, -0.1f, 1.55f, 0.08f, 0.95f, 0.93f, 0.91f, 0.88f, 85);
+    torusRing(ctx, -4.6f, 9.85f, 0.4f, 0.035f, 0.78f, 0.88f, 0.70f, 0.28f, 10, 26, 105);
+    for (int i = 0; i < 6; ++i) {
+        float a = 2.0f * PI * static_cast<float>(i) / 6.0f;
+        glowSphere(ctx, -4.6f + std::cos(a) * 0.78f, 9.78f, 0.4f + std::sin(a) * 0.78f,
+                   0.065f, 1.0f, 0.84f, 0.50f, 2.2f, 0.28f * emitScale);
+    }
     box(ctx, -4.5f, 8.85f, -3.45f, 3.6f, 1.85f, 0.10f, 0.07f, 0.09f, 0.13f, 95);  // Panoramic cinema wall screen
     drawIndoorPlant(ctx, -6.7f, 7.55f, 2.9f, 1.00f);
+
+    // --- LEVEL 4 IMPERIAL BELVEDERE SKY-OBSERVATORY LOUNGE (y: 11.16 .. 13.15) ---
+    cylinder(ctx, 0.0f, 11.18f, 0.0f, 2.35f, 0.03f, 0.74f, 0.66f, 0.54f, 24, 12);
+    cylinder(ctx, 0.0f, 11.20f, 0.0f, 0.10f, 0.56f, 0.88f, 0.70f, 0.28f, 12, 100);
+    cylinder(ctx, 0.0f, 11.76f, 0.0f, 0.72f, 0.07f, 0.94f, 0.91f, 0.86f, 20, 88);
+    for (int i = 0; i < 4; ++i) {
+        float a = PI * 0.25f + PI * 0.5f * static_cast<float>(i);
+        float lx = std::cos(a) * 1.45f;
+        float lz = std::sin(a) * 1.45f;
+        box(ctx, lx, 11.42f, lz, 0.78f, 0.36f, 0.78f, 0.94f, 0.92f, 0.87f, 20);
+    }
+    // Brass Astronomical Telescope on Tripod looking out toward the horizon
+    for (int i = 0; i < 3; ++i) {
+        float a = 2.0f * PI * static_cast<float>(i) / 3.0f;
+        line3(ctx, {2.35f, 12.18f, 1.15f},
+              {2.35f + std::cos(a) * 0.36f, 11.18f, 1.15f + std::sin(a) * 0.36f},
+              2.2f, 0.36f, 0.24f, 0.14f);
+    }
+    glPushMatrix();
+    glTranslatef(2.35f, 12.22f, 1.15f);
+    glRotatef(26.0f, 0.0f, 1.0f, 0.0f);
+    glRotatef(-22.0f, 1.0f, 0.0f, 0.0f);
+    taperedCylinder(ctx, 0.0f, 0.0f, 0.0f, 0.09f, 0.05f, 0.95f, 0.90f, 0.74f, 0.30f, 12, 110);
+    glPopMatrix();
 
     // Right Penthouse Illuminated Amber Onyx Cocktail Bar & Bistro Tables
     box(ctx, 4.8f, 8.08f, -0.8f, 3.0f, 1.02f, 0.88f,
@@ -678,6 +756,15 @@ void drawArchedEntry(const RenderContext& ctx) {
     archRing(ctx, cx, base, spring, z + 0.32f, 1.94f, 2.58f, 0.80f, 0.78f, 0.72f, 0.46f);
     box(ctx, cx, 7.95f, z + 0.32f, 0.72f, 0.72f, 0.62f, 0.88f, 0.85f, 0.78f, 55);
 
+    // Ornate Classical Triangular Pediment Crown & Gold Medallion atop the Entry Portal
+    box(ctx, cx, 8.28f, z + 0.28f, 7.45f, 0.24f, 0.88f, 0.84f, 0.82f, 0.76f, 55);
+    triangle(ctx, {cx - 3.65f, 8.40f, z + 0.70f}, {cx + 3.65f, 8.40f, z + 0.70f},
+             {cx, 9.88f, z + 0.70f}, 0.0f, 0.0f, 1.0f, 0.86f, 0.84f, 0.78f, 52);
+    triangle(ctx, {cx - 3.15f, 8.52f, z + 0.72f}, {cx + 3.15f, 8.52f, z + 0.72f},
+             {cx, 9.64f, z + 0.72f}, 0.0f, 0.0f, 1.0f, 0.74f, 0.72f, 0.66f, 48);
+    sphere(ctx, cx, 9.02f, z + 0.78f, 0.28f, 0.28f, 0.12f, 0.90f, 0.72f, 0.30f, 108);
+    sphere(ctx, cx, 10.08f, z + 0.70f, 0.18f, 0.26f, 0.18f, 0.90f, 0.72f, 0.30f, 108);
+
     // Broader classical pilasters give the entrance a proper monumental frame.
     for (int side : {-1, 1}) {
         float px = cx + side * 3.08f;
@@ -711,6 +798,7 @@ void drawGrandPorteCochere(const RenderContext& ctx) {
                       0.82f, 0.78f, 0.69f, 10, 28, 60);
             texturedBox(ctx, tex.limestone, 0.62f, px, 8.20f, pz,
                         0.98f, 0.28f, 0.98f, 0.88f, 0.84f, 0.76f, 62);
+            drawLightBeamCone(ctx, px, 0.96f, pz, 0.56f, 1.05f, 4.20f, 1.0f, 0.74f, 0.36f, 0.09f * glow);
         }
     }
 
@@ -780,29 +868,45 @@ void drawPenthouseAndRoof(const RenderContext& ctx) {
         box(ctx, -8.75f, 7.72f, rz, 1.35f, 0.30f, 0.78f, 0.94f, 0.92f, 0.87f, 18);
     }
 
-    // Dramatic Floating Cantilevered Modernist Penthouse Roof (y = 10.62)
-    box(ctx, 0.0f, 10.70f, 0.0f, 18.2f, 0.34f, 10.8f, 0.12f, 0.13f, 0.15f, 65);
-    texturedBox(ctx, tex.wood, 0.7f, 0.0f, 10.48f, 0.0f, 17.6f, 0.10f, 10.2f, 0.48f, 0.29f, 0.15f, 42);
-    // Warm perimeter LED cove light under the floating penthouse roof
+    // Dramatic Floating Cantilevered Modernist Penthouse Roof (y = 10.70)
+    box(ctx, 0.0f, 10.76f, 0.0f, 19.4f, 0.36f, 11.4f, 0.12f, 0.13f, 0.15f, 65);
+    texturedBox(ctx, tex.wood, 0.7f, 0.0f, 10.52f, 0.0f, 18.8f, 0.10f, 10.8f, 0.48f, 0.29f, 0.15f, 42);
     if (!ctx.shadowPass && glow > 0.12f) {
-        box(ctx, 0.0f, 10.46f, 5.05f, 17.4f, 0.05f, 0.05f,
+        box(ctx, 0.0f, 10.48f, 5.32f, 18.6f, 0.05f, 0.05f,
             1.0f, 0.76f, 0.38f, 70, 0.95f * glow, 0.62f * glow, 0.24f * glow);
-        box(ctx, 0.0f, 10.46f, -5.05f, 17.4f, 0.05f, 0.05f,
+        box(ctx, 0.0f, 10.48f, -5.32f, 18.6f, 0.05f, 0.05f,
             1.0f, 0.76f, 0.38f, 70, 0.95f * glow, 0.62f * glow, 0.24f * glow);
     }
 
-    // Central Architectural Pitched Slate & Glass Skylight Crown atop Penthouse Roof
-    texturedBox(ctx, tex.roofSlate, 0.6f, 0.0f, 10.98f, 0.0f, 8.2f, 0.28f, 4.8f, 0.14f, 0.15f, 0.17f, 55);
-    box(ctx, 0.0f, 11.24f, 0.0f, 4.8f, 0.32f, 2.4f, 0.86f, 0.68f, 0.28f, 100);
-    if (!ctx.shadowPass && glow > 0.15f) {
-        box(ctx, 0.0f, 11.38f, 0.0f, 4.4f, 0.06f, 2.0f,
-            1.0f, 0.82f, 0.48f, 60, 0.95f * glow, 0.66f * glow, 0.28f * glow);
+    // 4th-Tier Imperial Belvedere Sky-Observatory Crown (y: 10.94 .. 14.35)
+    texturedBox(ctx, tex.limestone, 0.55f, 0.0f, 11.04f, 0.0f, 10.4f, 0.24f, 6.2f, 0.80f, 0.78f, 0.72f, 48);
+    for (float px : {-4.55f, 4.55f}) {
+        for (float pz : {-2.45f, 2.45f}) {
+            texturedBox(ctx, tex.limestone, 0.55f, px, 12.16f, pz, 0.58f, 2.02f, 0.58f, 0.86f, 0.84f, 0.78f, 46);
+        }
     }
+    drawWindowMullions(ctx, 0.0f, 12.16f, 2.55f, 8.5f, 1.96f, false, false, true);
+    drawWindowMullions(ctx, 0.0f, 12.16f, -2.55f, 8.5f, 1.96f, false, false, true);
+    drawWindowMullions(ctx, -4.65f, 12.16f, 0.0f, 4.3f, 1.96f, false, true, true);
+    drawWindowMullions(ctx, 4.65f, 12.16f, 0.0f, 4.3f, 1.96f, false, true, true);
+    // Warm Belvedere chandelier inside the 4th-tier glass crown
+    if (!ctx.shadowPass) {
+        glowSphere(ctx, 0.0f, 12.45f, 0.0f, 0.24f, 1.0f, 0.82f, 0.46f, 3.0f, 0.42f * (0.4f + 0.6f * glow));
+    }
+    // Stepped Slate & Gold Pyramid Observatory Roof reaching y = 14.35
+    texturedBox(ctx, tex.roofSlate, 0.6f, 0.0f, 13.28f, 0.0f, 10.8f, 0.24f, 6.4f, 0.14f, 0.15f, 0.17f, 58);
+    box(ctx, 0.0f, 13.56f, 0.0f, 7.2f, 0.34f, 4.2f, 0.16f, 0.17f, 0.20f, 62);
+    box(ctx, 0.0f, 13.88f, 0.0f, 4.2f, 0.34f, 2.4f, 0.86f, 0.68f, 0.28f, 105);
+    if (!ctx.shadowPass && glow > 0.15f) {
+        box(ctx, 0.0f, 14.08f, 0.0f, 3.6f, 0.08f, 1.8f,
+            1.0f, 0.84f, 0.48f, 60, 0.95f * glow, 0.66f * glow, 0.28f * glow);
+    }
+    cylinder(ctx, 0.0f, 14.12f, 0.0f, 0.06f, 0.55f, 0.90f, 0.72f, 0.30f, 12, 105);
 
     // Penthouse soffit downlight orbs
-    for (float sx : {-7.6f, -3.8f, 0.0f, 3.8f, 7.6f}) {
-        glowSphere(ctx, sx, 10.40f, 4.85f, 0.075f, 1.0f, 0.74f, 0.38f, 2.1f, 0.28f * glow);
-        glowSphere(ctx, sx, 10.40f, -4.85f, 0.075f, 1.0f, 0.74f, 0.38f, 2.1f, 0.28f * glow);
+    for (float sx : {-8.2f, -4.1f, 0.0f, 4.1f, 8.2f}) {
+        glowSphere(ctx, sx, 10.42f, 5.15f, 0.08f, 1.0f, 0.74f, 0.38f, 2.1f, 0.30f * glow);
+        glowSphere(ctx, sx, 10.42f, -5.15f, 0.08f, 1.0f, 0.74f, 0.38f, 2.1f, 0.30f * glow);
     }
 }
 
@@ -821,6 +925,11 @@ void drawRearLoggiaAndFirePit(const RenderContext& ctx) {
     for (int i = 0; i < 12; ++i) {
         float rx = -8.5f + i * 0.62f;
         texturedBox(ctx, tex.wood, 0.7f, rx, 4.04f, -8.1f, 0.14f, 0.20f, 6.4f, 0.48f, 0.29f, 0.15f, 42);
+        if (!ctx.shadowPass && i % 2 == 0) {
+            sphere(ctx, rx, 4.16f, -11.0f, 0.32f, 0.24f, 0.32f, 0.14f, 0.42f, 0.18f, 18);
+            sphere(ctx, rx + 0.1f, 4.10f, -11.25f, 0.22f, 0.20f, 0.22f,
+                   (i % 4) ? 0.92f : 0.88f, (i % 4) ? 0.20f : 0.30f, (i % 4) ? 0.54f : 0.68f, 26);
+        }
     }
     // Outdoor stone kitchen island & dining table
     texturedBox(ctx, tex.limestone, 0.5f, -7.6f, 0.62f, -8.2f, 0.92f, 0.96f, 3.6f, 0.74f, 0.72f, 0.66f, 38);
@@ -869,13 +978,24 @@ void drawWheel(const RenderContext& ctx, float x, float y, float z) {
 void drawSportsCar(const RenderContext& ctx, float cx, float cz,
                    float br, float bg, float bb) {
     const float carGlow = 0.25f + 0.75f * ctx.warmLightStrength();
-    // Sculpted metallic body
-    box(ctx, cx, 0.64f, cz, 1.88f, 0.54f, 4.42f, br, bg, bb, 120);
-    quad(ctx, {cx - 0.92f, 0.91f, cz + 0.50f}, {cx + 0.92f, 0.91f, cz + 0.50f},
-         {cx + 0.88f, 0.75f, cz + 2.20f}, {cx - 0.88f, 0.75f, cz + 2.20f},
-         0, 0.98f, 0.16f, br * 1.08f, bg * 1.08f, bb * 1.08f, 120);
-    // Fastback cabin roof
-    box(ctx, cx, 1.21f, cz - 0.38f, 1.48f, 0.42f, 1.82f, br * 0.85f, bg * 0.85f, bb * 0.85f, 120);
+    // Sculpted metallic body + flared wheel-arch haunches
+    box(ctx, cx, 0.64f, cz, 1.88f, 0.52f, 4.42f, br, bg, bb, 125);
+    for (float zOff : {-1.32f, 1.30f}) {
+        sphere(ctx, cx - 0.88f, 0.66f, cz + zOff, 0.20f, 0.28f, 0.64f, br * 1.05f, bg * 1.05f, bb * 1.05f, 125);
+        sphere(ctx, cx + 0.88f, 0.66f, cz + zOff, 0.20f, 0.28f, 0.64f, br * 1.05f, bg * 1.05f, bb * 1.05f, 125);
+    }
+    quad(ctx, {cx - 0.92f, 0.90f, cz + 0.50f}, {cx + 0.92f, 0.90f, cz + 0.50f},
+         {cx + 0.88f, 0.74f, cz + 2.20f}, {cx - 0.88f, 0.74f, cz + 2.20f},
+         0, 0.98f, 0.16f, br * 1.10f, bg * 1.10f, bb * 1.10f, 125);
+    // Smooth teardrop fastback cabin roof
+    sphere(ctx, cx, 1.08f, cz - 0.22f, 0.78f, 0.36f, 1.35f, br * 0.85f, bg * 0.85f, bb * 0.85f, 125);
+    // Carbon fiber GT rear wing & quad chrome exhausts
+    box(ctx, cx, 1.04f, cz - 2.02f, 1.72f, 0.045f, 0.28f, 0.08f, 0.09f, 0.10f, 95);
+    box(ctx, cx - 0.45f, 0.94f, cz - 2.00f, 0.05f, 0.18f, 0.14f, 0.08f, 0.09f, 0.10f, 90);
+    box(ctx, cx + 0.45f, 0.94f, cz - 2.00f, 0.05f, 0.18f, 0.14f, 0.08f, 0.09f, 0.10f, 90);
+    for (float ex : {-0.58f, -0.44f, 0.44f, 0.58f}) {
+        cylinder(ctx, cx + ex, 0.42f, cz - 2.24f, 0.04f, 0.08f, 0.76f, 0.78f, 0.82f, 10, 115);
+    }
     // Side mirrors
     box(ctx, cx - 1.00f, 1.00f, cz + 0.50f, 0.18f, 0.10f, 0.14f, br, bg, bb, 95);
     box(ctx, cx + 1.00f, 1.00f, cz + 0.50f, 0.18f, 0.10f, 0.14f, br, bg, bb, 95);
@@ -890,15 +1010,16 @@ void drawSportsCar(const RenderContext& ctx, float cx, float cz,
 
     glowSphere(ctx, cx - 0.68f, 0.74f, cz + 2.22f, 0.09f, 0.88f, 0.95f, 1.0f, 2.4f, 0.36f * carGlow);
     glowSphere(ctx, cx + 0.68f, 0.74f, cz + 2.22f, 0.09f, 0.88f, 0.95f, 1.0f, 2.4f, 0.36f * carGlow);
-    box(ctx, cx, 0.82f, cz - 2.23f, 1.62f, 0.08f, 0.05f, 0.95f, 0.12f, 0.10f, 90, 0.8f * carGlow, 0.05f, 0.05f);
+    box(ctx, cx, 0.82f, cz - 2.23f, 1.66f, 0.07f, 0.05f, 0.95f, 0.12f, 0.10f, 90, 0.85f * carGlow, 0.05f, 0.05f);
 }
 
 void drawHelicopter(const RenderContext& ctx, float hx, float hy, float hz) {
-    // Sleek Billionaire Twin-Turbine Private Helicopter on the Helipad
+    // Sleek Billionaire Twin-Turbine Private Helicopter on the Helipad (scaled up 1.24x!)
     const float glow = ctx.warmLightStrength();
     glPushMatrix();
     glTranslatef(hx, hy, hz);
     glRotatef(-28.0f, 0.0f, 1.0f, 0.0f);
+    glScalef(1.24f, 1.24f, 1.24f);
 
     // Landing skids
     for (float sx : {-0.92f, 0.92f}) {
@@ -957,58 +1078,168 @@ void drawSupercarGalleryAndHelipad(const RenderContext& ctx) {
     const auto& tex = getTextures();
     const float glow = ctx.warmLightStrength();
 
-    // Expanded 2-Car Luxury Supercar Showroom (x: 9.6 .. 18.2, z: -4.4 .. +4.6, y: 0 .. 4.35)
-    texturedBox(ctx, tex.limestone, 0.45f, 18.1f, 2.15f, 0.1f, 0.48f, 4.30f, 9.0f, 0.80f, 0.78f, 0.72f, 38);
-    texturedBox(ctx, tex.limestone, 0.45f, 13.9f, 2.15f, -4.3f, 8.6f, 4.30f, 0.48f, 0.80f, 0.78f, 0.72f, 38);
+    // Grand 3-Car Luxury Supercar Showroom (x: 9.6 .. 26.8, z: -4.8 .. +4.8, y: 0 .. 4.35)
+    texturedBox(ctx, tex.limestone, 0.45f, 26.7f, 2.15f, 0.0f, 0.52f, 4.30f, 9.6f, 0.80f, 0.78f, 0.72f, 38);
+    texturedBox(ctx, tex.limestone, 0.45f, 18.2f, 2.15f, -4.6f, 17.2f, 4.30f, 0.52f, 0.80f, 0.78f, 0.72f, 38);
     // Showroom floor & illuminated vehicle turntable pads
-    texturedBox(ctx, tex.paving, 0.35f, 13.8f, 0.08f, 0.3f, 8.2f, 0.16f, 8.8f, 0.48f, 0.48f, 0.46f, 52);
-    for (float sx : {11.8f, 15.8f}) {
-        cylinder(ctx, sx, 0.17f, 1.5f, 1.55f, 0.03f, 0.16f, 0.17f, 0.19f, 24, 95);
+    texturedBox(ctx, tex.paving, 0.35f, 18.1f, 0.08f, 0.2f, 16.8f, 0.16f, 9.4f, 0.48f, 0.48f, 0.46f, 52);
+    for (float sx : {12.2f, 17.4f, 22.6f}) {
+        cylinder(ctx, sx, 0.17f, 1.6f, 1.70f, 0.03f, 0.16f, 0.17f, 0.19f, 26, 95);
+        torusRing(ctx, sx, 0.19f, 1.6f, 0.025f, 1.72f, 0.88f, 0.70f, 0.28f, 8, 28, 100);
     }
 
-    // Front showroom stone piers & cantilevered timber-lined roof slab
-    for (float px : {9.85f, 13.85f, 17.85f}) {
-        texturedBox(ctx, tex.limestone, 0.5f, px, 2.15f, 4.45f, 0.48f, 4.30f, 0.54f, 0.78f, 0.76f, 0.70f, 44);
+    // Front showroom stone piers, decorative keystones & cantilevered timber-lined roof slab
+    for (float px : {9.85f, 14.8f, 20.0f, 26.45f}) {
+        texturedBox(ctx, tex.limestone, 0.5f, px, 2.15f, 4.65f, 0.52f, 4.30f, 0.58f, 0.78f, 0.76f, 0.70f, 44);
     }
-    texturedBox(ctx, tex.limestone, 0.5f, 13.85f, 4.05f, 4.45f, 8.5f, 0.52f, 0.54f, 0.78f, 0.76f, 0.70f, 44);
-    box(ctx, 13.85f, 4.42f, 0.25f, 9.0f, 0.28f, 9.6f, 0.13f, 0.14f, 0.16f, 60);
-    texturedBox(ctx, tex.wood, 0.7f, 13.85f, 4.22f, 4.70f, 8.2f, 0.10f, 1.40f, 0.48f, 0.29f, 0.15f, 44);
+    for (float ax : {12.32f, 17.40f, 23.22f}) {
+        box(ctx, ax, 3.82f, 4.72f, 0.52f, 0.56f, 0.64f, 0.88f, 0.85f, 0.78f, 52);
+        box(ctx, ax, 3.82f, 5.05f, 0.30f, 0.34f, 0.05f, 0.88f, 0.70f, 0.28f, 105);
+    }
+    texturedBox(ctx, tex.limestone, 0.5f, 18.15f, 4.05f, 4.65f, 17.2f, 0.54f, 0.58f, 0.78f, 0.76f, 0.70f, 44);
+    box(ctx, 18.15f, 4.42f, 0.25f, 17.8f, 0.30f, 10.2f, 0.13f, 0.14f, 0.16f, 60);
+    texturedBox(ctx, tex.wood, 0.7f, 18.15f, 4.22f, 4.90f, 17.0f, 0.10f, 1.45f, 0.48f, 0.29f, 0.15f, 44);
 
     // Warm showroom linear ceiling strips
-    box(ctx, 13.85f, 3.74f, 4.72f, 7.6f, 0.06f, 0.05f,
+    box(ctx, 18.15f, 3.74f, 4.92f, 16.2f, 0.06f, 0.05f,
         1.0f, 0.76f, 0.38f, 70, 0.90f * (0.25f + 0.75f * glow), 0.58f * (0.25f + 0.75f * glow), 0.22f * (0.25f + 0.75f * glow));
-    for (float sx : {11.8f, 15.8f}) {
-        glowSphere(ctx, sx, 3.95f, 1.6f, 0.12f, 1.0f, 0.76f, 0.40f, 2.4f, 0.30f * glow);
+    for (float sx : {12.2f, 17.4f, 22.6f}) {
+        glowSphere(ctx, sx, 3.95f, 1.6f, 0.13f, 1.0f, 0.76f, 0.40f, 2.5f, 0.32f * glow);
     }
 
-    // TWO Supercars in the Gallery!
-    drawSportsCar(ctx, 11.8f, 1.6f, 0.05f, 0.09f, 0.16f);  // Midnight Sapphire GT
-    drawSportsCar(ctx, 15.8f, 1.6f, 0.76f, 0.11f, 0.14f);  // Rosso Corsa Exotic Supercar
+    // THREE Supercars in the Gallery!
+    drawSportsCar(ctx, 12.2f, 1.6f, 0.05f, 0.09f, 0.16f);  // Midnight Sapphire GT
+    drawSportsCar(ctx, 17.4f, 1.6f, 0.76f, 0.11f, 0.14f);  // Rosso Corsa Exotic
+    drawSportsCar(ctx, 22.6f, 1.6f, 0.88f, 0.80f, 0.62f);  // Pearl Champagne Hypercar
 
-    // --- ROOFTOP PRIVATE HELIPAD DECK (x = 13.9, y = 4.58, z = 0.2) ---
-    const float hx = 13.9f, hz = 0.2f;
-    taperedCylinder(ctx, hx, 4.52f, hz, 3.85f, 3.80f, 0.16f, 0.20f, 0.22f, 0.25f, 8, 50);
-    cylinder(ctx, hx, 4.68f, hz, 3.25f, 0.03f, 0.14f, 0.15f, 0.17f, 32, 40);
-    // Yellow/Gold Helipad circle & "H" emblem
-    torusRing(ctx, hx, 4.70f, hz, 0.04f, 2.65f, 0.92f, 0.74f, 0.22f, 8, 32, 85);
-    box(ctx, hx - 0.65f, 4.71f, hz, 0.24f, 0.03f, 2.10f, 0.96f, 0.80f, 0.24f, 80);
-    box(ctx, hx + 0.65f, 4.71f, hz, 0.24f, 0.03f, 2.10f, 0.96f, 0.80f, 0.24f, 80);
-    box(ctx, hx, 4.71f, hz, 1.30f, 0.03f, 0.24f, 0.96f, 0.80f, 0.24f, 80);
+    // --- ROOFTOP PRIVATE HELIPAD DECK (x = 15.6, y = 4.58, z = 0.2, R = 4.65m) ---
+    const float hx = 15.6f, hz = 0.2f;
+    taperedCylinder(ctx, hx, 4.52f, hz, 4.65f, 4.58f, 0.18f, 0.20f, 0.22f, 0.25f, 8, 50);
+    cylinder(ctx, hx, 4.70f, hz, 3.95f, 0.03f, 0.14f, 0.15f, 0.17f, 36, 40);
+    torusRing(ctx, hx, 4.72f, hz, 0.05f, 3.25f, 0.92f, 0.74f, 0.22f, 8, 36, 85);
+    box(ctx, hx - 0.78f, 4.73f, hz, 0.28f, 0.03f, 2.50f, 0.96f, 0.80f, 0.24f, 80);
+    box(ctx, hx + 0.78f, 4.73f, hz, 0.28f, 0.03f, 2.50f, 0.96f, 0.80f, 0.24f, 80);
+    box(ctx, hx, 4.73f, hz, 1.56f, 0.03f, 0.28f, 0.96f, 0.80f, 0.24f, 80);
 
-    // Pulsing Perimeter Helipad Beacon Lights
     const float pulse = 0.5f + 0.5f * std::sin(ctx.timeSec * 3.2f);
     for (int i = 0; i < 8; ++i) {
         float a = 2.0f * PI * static_cast<float>(i) / 8.0f + PI / 8.0f;
-        float bx = hx + std::cos(a) * 3.55f;
-        float bz = hz + std::sin(a) * 3.55f;
-        glowSphere(ctx, bx, 4.74f, bz, 0.08f,
+        float bx = hx + std::cos(a) * 4.30f;
+        float bz = hz + std::sin(a) * 4.30f;
+        glowSphere(ctx, bx, 4.76f, bz, 0.09f,
                    (i % 2) ? 0.20f : 1.0f,
                    (i % 2) ? 0.88f : 0.70f,
                    (i % 2) ? 1.0f : 0.18f,
                    2.2f, (0.28f + 0.32f * pulse) * (0.4f + 0.6f * glow));
     }
+    drawHelicopter(ctx, hx, 4.74f, hz);
 
-    drawHelicopter(ctx, hx, 4.72f, hz);
+    // --- HELIPAD VIP GLASS OBSERVATION LOUNGE (x = 24.0, y: 4.58 .. 7.15) ---
+    texturedBox(ctx, tex.limestone, 0.5f, 24.0f, 5.85f, -3.5f, 5.2f, 2.55f, 0.44f, 0.82f, 0.80f, 0.74f, 40);
+    texturedBox(ctx, tex.limestone, 0.5f, 26.4f, 5.85f, -0.2f, 0.44f, 2.55f, 7.0f, 0.82f, 0.80f, 0.74f, 40);
+    drawWindowMullions(ctx, 24.0f, 5.85f, 3.2f, 4.8f, 2.40f, false, false, true);
+    drawWindowMullions(ctx, 21.6f, 5.85f, -0.2f, 6.4f, 2.40f, false, true, true);
+    box(ctx, 24.0f, 7.20f, -0.2f, 5.8f, 0.22f, 7.4f, 0.13f, 0.14f, 0.16f, 62);
+    // VIP lounge sofa & bar inside
+    box(ctx, 24.2f, 4.88f, -1.6f, 2.6f, 0.42f, 0.95f, 0.88f, 0.85f, 0.78f, 18);
+    glowSphere(ctx, 24.0f, 6.85f, 0.0f, 0.14f, 1.0f, 0.80f, 0.44f, 2.3f, 0.30f * glow);
+}
+
+void drawFarWestSpaPavilion(const RenderContext& ctx) {
+    const auto& tex = getTextures();
+    const float glow = ctx.warmLightStrength();
+    // Attaches seamlessly at x = -19.5 .. -29.8, extending the palace to ~56.6m total width!
+    constexpr float cx = -24.65f;
+    constexpr float cz = -0.55f;
+
+    // Foundation plinth & indoor spa deck
+    texturedBox(ctx, tex.limestone, 0.42f, cx, 0.35f, cz, 10.3f, 0.70f, 10.75f, 0.68f, 0.66f, 0.60f, 38);
+    texturedBox(ctx, tex.poolTile, 0.6f, cx, 0.72f, cz, 6.2f, 0.08f, 6.4f, 0.14f, 0.58f, 0.70f, 92);
+
+    // Colonnade piers & stone spandrel bands matching WestResidentialWing
+    for (float px : {-29.45f, -24.65f, -19.85f}) {
+        for (float pz : {4.65f, -5.75f}) {
+            texturedBox(ctx, tex.limestone, 0.55f, px, 2.45f, pz, 0.52f, 3.58f, 0.52f, 0.86f, 0.84f, 0.78f, 48);
+        }
+    }
+    texturedBox(ctx, tex.limestone, 0.52f, cx, 0.97f, 4.66f, 9.8f, 0.36f, 0.42f, 0.78f, 0.76f, 0.70f, 44);
+    texturedBox(ctx, tex.limestone, 0.52f, cx, 4.12f, 4.66f, 10.2f, 0.42f, 0.48f, 0.88f, 0.85f, 0.79f, 56);
+    texturedBox(ctx, tex.limestone, 0.52f, cx, 0.97f, -5.75f, 9.8f, 0.36f, 0.42f, 0.78f, 0.76f, 0.70f, 44);
+    texturedBox(ctx, tex.limestone, 0.52f, cx, 4.12f, -5.75f, 10.2f, 0.42f, 0.48f, 0.88f, 0.85f, 0.79f, 56);
+    texturedBox(ctx, tex.limestone, 0.48f, -29.60f, 0.97f, cz, 0.42f, 0.36f, 10.4f, 0.78f, 0.76f, 0.70f, 44);
+    texturedBox(ctx, tex.limestone, 0.48f, -29.60f, 4.12f, cz, 0.42f, 0.42f, 10.4f, 0.88f, 0.85f, 0.79f, 56);
+
+    drawWindowMullions(ctx, cx, 2.55f, 4.68f, 9.0f, 2.72f, true, false, true);
+    drawWindowMullions(ctx, cx, 2.55f, -5.76f, 9.0f, 2.72f, true, false, true);
+    drawWindowMullions(ctx, -29.60f, 2.55f, cz, 9.6f, 2.72f, true, true, true);
+
+    // Interior warm cedar sauna wall, tiered benches, massage beds & heated plunge lights
+    if (!ctx.shadowPass) {
+        texturedBox(ctx, tex.wood, 0.75f, cx, 2.40f, -4.6f, 6.2f, 3.1f, 0.24f, 0.56f, 0.35f, 0.18f, 45);
+        texturedBox(ctx, tex.wood, 0.75f, cx, 1.08f, -4.1f, 5.4f, 0.28f, 0.65f, 0.62f, 0.38f, 0.20f, 42);
+        texturedBox(ctx, tex.wood, 0.75f, cx, 1.48f, -4.35f, 5.4f, 0.26f, 0.45f, 0.62f, 0.38f, 0.20f, 42);
+        for (float lx : {-27.6f, -21.7f}) {
+            texturedBox(ctx, tex.wood, 0.8f, lx, 0.92f, 2.4f, 1.05f, 0.34f, 2.0f, 0.48f, 0.29f, 0.15f, 40);
+            box(ctx, lx, 1.14f, 2.4f, 0.96f, 0.14f, 1.90f, 0.96f, 0.94f, 0.90f, 18);
+            cylinder(ctx, lx, 1.24f, 3.10f, 0.08f, 0.42f, 0.20f, 0.62f, 0.70f, 12);
+            glowSphere(ctx, lx, 1.15f, 0.8f, 0.08f, 1.0f, 0.74f, 0.36f, 2.2f, 0.28f * glow);
+        }
+        drawIndoorPlant(ctx, -28.6f, 0.72f, -4.2f, 1.0f);
+        drawIndoorPlant(ctx, -20.8f, 0.72f, -4.2f, 1.0f);
+        glowSphere(ctx, cx, 3.78f, cz, 0.16f, 0.30f, 0.86f, 1.0f, 2.8f, 0.32f * (0.4f + 0.6f * glow));
+    }
+
+    // Rooftop Sunset Garden & Pergola Deck (y = 4.46) with fire-table & hanging lanterns
+    texturedBox(ctx, tex.limestone, 0.5f, cx, 4.46f, cz, 10.4f, 0.22f, 10.9f, 0.82f, 0.80f, 0.74f, 50);
+    box(ctx, cx, 5.26f, 4.82f, 10.1f, 0.06f, 0.07f, 0.86f, 0.68f, 0.28f, 100);
+    box(ctx, cx, 5.26f, -5.90f, 10.1f, 0.06f, 0.07f, 0.86f, 0.68f, 0.28f, 100);
+    box(ctx, -29.75f, 5.26f, cz, 0.07f, 0.06f, 10.7f, 0.86f, 0.68f, 0.28f, 100);
+    for (float px : {-28.4f, -20.9f}) {
+        for (float pz : {-3.6f, 2.5f}) {
+            texturedBox(ctx, tex.wood, 0.75f, px, 5.82f, pz, 0.20f, 2.50f, 0.20f, 0.44f, 0.27f, 0.14f, 58);
+        }
+    }
+    texturedBox(ctx, tex.wood, 0.72f, cx, 7.08f, cz, 8.6f, 0.14f, 7.2f, 0.48f, 0.29f, 0.15f, 46);
+    box(ctx, cx, 4.84f, -2.0f, 3.6f, 0.36f, 1.05f, 0.92f, 0.89f, 0.83f, 18);
+    box(ctx, cx - 1.9f, 4.84f, -0.5f, 1.05f, 0.36f, 2.1f, 0.92f, 0.89f, 0.83f, 18);
+    texturedBox(ctx, tex.marble, 0.9f, cx, 5.02f, -0.4f, 1.65f, 0.12f, 1.05f, 0.93f, 0.91f, 0.86f, 88);
+    if (!ctx.shadowPass) {
+        glowSphere(ctx, cx, 5.18f, -0.4f, 0.18f, 1.0f, 0.48f, 0.12f, 2.3f, 0.36f * (0.4f + 0.6f * glow));
+        for (float lx : {cx - 2.0f, cx, cx + 2.0f}) {
+            glowSphere(ctx, lx, 6.72f, cz, 0.11f, 1.0f, 0.76f, 0.40f, 2.4f, 0.30f * glow);
+        }
+    }
+    drawIndoorPlant(ctx, -28.4f, 4.58f, 3.8f, 1.05f);
+}
+
+void drawEastTennisClubhouse(const RenderContext& ctx) {
+    const auto& tex = getTextures();
+    const float glow = ctx.warmLightStrength();
+    // Glass & Limestone Tennis Viewing Pavilion at x: 27.6 .. 33.8, z: -7.4 .. -1.2 (widening frontage to ~64m!)
+    const float cx = 30.7f, cz = -4.3f;
+    texturedBox(ctx, tex.limestone, 0.45f, cx, 0.25f, cz, 6.4f, 0.50f, 6.4f, 0.72f, 0.70f, 0.64f, 36);
+    for (float px : {27.9f, 33.5f}) {
+        for (float pz : {-7.1f, -1.5f}) {
+            texturedBox(ctx, tex.limestone, 0.55f, px, 2.15f, pz, 0.46f, 3.30f, 0.46f, 0.84f, 0.82f, 0.76f, 46);
+        }
+    }
+    drawWindowMullions(ctx, cx, 2.15f, -1.5f, 5.1f, 2.8f, true, false, true);
+    drawWindowMullions(ctx, cx, 2.15f, -7.1f, 5.1f, 2.8f, true, false, true);
+    drawWindowMullions(ctx, 33.5f, 2.15f, cz, 5.1f, 2.8f, true, true, true);
+    // Pitched dark slate pavilion roof + champagne-gold finial
+    texturedBox(ctx, tex.roofSlate, 0.6f, cx, 3.96f, cz, 7.0f, 0.28f, 7.0f, 0.14f, 0.15f, 0.17f, 58);
+    taperedCylinder(ctx, cx, 4.10f, cz, 3.65f, 0.35f, 1.45f, 0.16f, 0.17f, 0.20f, 4, 58);
+    sphere(ctx, cx, 5.65f, cz, 0.18f, 0.28f, 0.18f, 0.90f, 0.72f, 0.30f, 105);
+
+    if (!ctx.shadowPass) {
+        // Clubhouse bar counter, espresso bar & bistro lounge inside
+        texturedBox(ctx, tex.marble, 0.8f, cx, 0.95f, -3.6f, 2.8f, 0.90f, 0.80f, 0.92f, 0.89f, 0.84f, 84);
+        for (float bx : {cx - 0.9f, cx, cx + 0.9f}) {
+            cylinder(ctx, bx, 0.50f, -2.8f, 0.04f, 0.62f, 0.88f, 0.70f, 0.28f, 10, 95);
+            cylinder(ctx, bx, 1.12f, -2.8f, 0.20f, 0.08f, 0.26f, 0.18f, 0.12f, 12, 30);
+        }
+        glowSphere(ctx, cx, 3.45f, cz, 0.16f, 1.0f, 0.78f, 0.42f, 2.6f, 0.36f * (0.35f + 0.65f * glow));
+    }
 }
 
 
@@ -1274,7 +1505,7 @@ void drawVillaShellOpaque(const RenderContext& ctx) {
         box(ctx, x, 4.28f, 5.18f, 0.66f, 0.20f, 0.66f, 0.88f, 0.85f, 0.78f, 52);
     }
 
-    // Grand Illuminated Ceremonial Arrival Steps (6 wide treads with warm LED under-glow!)
+    // Grand Illuminated Ceremonial Arrival Steps (6 wide treads with warm LED under-glow + Flanking Balustrades!)
     for (int i = 0; i < 6; ++i) {
         float sy = 0.11f + i * 0.11f;
         float sz = 7.75f - i * 0.48f;
@@ -1284,18 +1515,46 @@ void drawVillaShellOpaque(const RenderContext& ctx) {
                 1.0f, 0.76f, 0.36f, 70, 0.90f * glow, 0.60f * glow, 0.22f * glow);
         }
     }
+    // Flanking Ceremonial Stair Cheek Walls, Gold Handrails & Golden Sphere Finials
+    for (float sx : {-3.25f, 3.95f}) {
+        texturedBox(ctx, tex.limestone, 0.5f, sx, 0.55f, 7.85f, 0.56f, 1.10f, 0.56f, 0.82f, 0.80f, 0.74f, 45);
+        sphere(ctx, sx, 1.24f, 7.85f, 0.22f, 0.24f, 0.22f, 0.90f, 0.72f, 0.30f, 108);
+        line3(ctx, {sx, 1.12f, 7.85f}, {sx, 1.62f, 5.35f}, 3.5f, 0.90f, 0.72f, 0.30f);
+        for (int b = 0; b < 4; ++b) {
+            float t = static_cast<float>(b) / 3.0f;
+            cylinder(ctx, sx, 0.35f + t * 0.45f, 7.45f - t * 1.9f, 0.032f, 0.85f, 0.82f, 0.80f, 0.74f, 10, 50);
+        }
+    }
 
-    // Architectural wall-wash uplights across front facade
+    // Architectural wall-wash uplights + Volumetric Warm Light Cones across front facade
     for (float lx : {-7.8f, -3.9f, 4.1f, 8.0f}) {
         box(ctx, lx, 0.72f, 5.22f, 0.18f, 0.10f, 0.18f, 0.16f, 0.16f, 0.17f, 65);
         glowSphere(ctx, lx, 0.80f, 5.24f, 0.09f, 1.0f, 0.72f, 0.36f, 2.4f, 0.34f * glow);
+        drawLightBeamCone(ctx, lx, 0.82f, 5.24f, 0.14f, 1.25f, 3.80f, 1.0f, 0.72f, 0.34f, 0.12f * glow);
+    }
+
+    // Ornate Classical Dentil Cornice Blocks along Level 1->2 & Level 2->3 front facades
+    for (int i = 0; i < 24; ++i) {
+        float dx = -9.2f + i * 0.80f;
+        if (dx > -2.8f && dx < 3.5f) continue;
+        box(ctx, dx, 4.24f, 5.22f, 0.28f, 0.14f, 0.22f, 0.86f, 0.84f, 0.78f, 48);
+        box(ctx, dx, 7.36f, 5.15f, 0.28f, 0.14f, 0.22f, 0.88f, 0.86f, 0.80f, 48);
+    }
+    // Decorative Gold-Topped Stone Urns crowning the Level 3 Sky Terrace corners
+    for (float ux : {-9.65f, 9.65f}) {
+        for (float uz : {-5.15f, 5.15f}) {
+            taperedCylinder(ctx, ux, 7.56f, uz, 0.18f, 0.26f, 0.42f, 0.82f, 0.80f, 0.74f, 12, 50);
+            sphere(ctx, ux, 8.12f, uz, 0.16f, 0.20f, 0.16f, 0.88f, 0.70f, 0.28f, 105);
+        }
     }
 
     drawWestResidentialWing(ctx);
+    drawFarWestSpaPavilion(ctx);
     drawArchedEntry(ctx);
     drawGrandPorteCochere(ctx);
     drawPenthouseAndRoof(ctx);
     drawSupercarGalleryAndHelipad(ctx);
+    drawEastTennisClubhouse(ctx);
     drawRearLoggiaAndFirePit(ctx);
 }
 
@@ -1319,6 +1578,18 @@ void drawFirePitFlames(const RenderContext& ctx) {
         glTranslatef(fx + ox, 0.60f, fz + oz);
         glRotatef(-90.0f, 1.0f, 0.0f, 0.0f);
         glutSolidCone(r, h, 8, 2);
+        glPopMatrix();
+    }
+    // Animated indoor living salon fireplace flames at (-8.52, 0.96, -0.6)
+    for (int i = 0; i < 5; ++i) {
+        float phase = t * 6.0f + static_cast<float>(i) * 1.2f;
+        float oz = -0.6f + std::sin(phase * 1.4f) * 0.36f;
+        float h = 0.30f + 0.14f * (0.5f + 0.5f * std::sin(phase * 2.4f));
+        glColor4f(1.0f, 0.50f, 0.10f, 0.76f);
+        glPushMatrix();
+        glTranslatef(-8.46f, 0.92f, oz);
+        glRotatef(-90.0f, 1.0f, 0.0f, 0.0f);
+        glutSolidCone(0.09f, h, 8, 2);
         glPopMatrix();
     }
 
@@ -1391,8 +1662,34 @@ void drawVillaTransparent(const RenderContext& ctx) {
     }
     glEnd();
 
-    // Supercar windshields & rear fastback glass (for both supercars!)
-    for (float sx : {11.8f, 15.8f}) {
+    // 4th-Tier Belvedere Observatory Glazing
+    drawGlassPaneTransparent(ctx, 0.0f, 12.16f, 2.55f, 8.5f, 1.96f);
+    drawGlassPaneTransparent(ctx, 0.0f, 12.16f, -2.55f, 8.5f, 1.96f);
+    drawGlassPaneTransparent(ctx, -4.65f, 12.16f, 0.0f, 4.3f, 1.96f, true);
+    drawGlassPaneTransparent(ctx, 4.65f, 12.16f, 0.0f, 4.3f, 1.96f, true);
+
+    // Far-West Wellness Spa Pavilion Glazing, Balustrades & Indoor Plunge Pool Water
+    drawGlassPaneTransparent(ctx, -24.65f, 2.55f, 4.68f, 9.0f, 2.72f);
+    drawGlassPaneTransparent(ctx, -24.65f, 2.55f, -5.76f, 9.0f, 2.72f);
+    drawGlassPaneTransparent(ctx, -29.60f, 2.55f, -0.55f, 9.6f, 2.72f, true);
+    drawGlassPaneTransparent(ctx, -24.65f, 4.92f, 4.82f, 10.0f, 0.68f);
+    drawGlassPaneTransparent(ctx, -24.65f, 4.92f, -5.90f, 10.0f, 0.68f);
+    drawGlassPaneTransparent(ctx, -29.75f, 4.92f, -0.55f, 10.5f, 0.68f, true);
+    quad(ctx, {-27.6f, 0.78f, 2.4f}, {-21.7f, 0.78f, 2.4f},
+         {-21.7f, 0.78f, -3.5f}, {-27.6f, 0.78f, -3.5f},
+         0, 1, 0, 0.14f, 0.64f, 0.78f, 118.0f, 0.68f);
+
+    // Helipad VIP Observation Lounge Glass
+    drawGlassPaneTransparent(ctx, 24.0f, 5.85f, 3.2f, 4.8f, 2.40f);
+    drawGlassPaneTransparent(ctx, 21.6f, 5.85f, -0.2f, 6.4f, 2.40f, true);
+
+    // East Tennis Clubhouse Pavilion Glass
+    drawGlassPaneTransparent(ctx, 30.7f, 2.15f, -1.5f, 5.1f, 2.8f);
+    drawGlassPaneTransparent(ctx, 30.7f, 2.15f, -7.1f, 5.1f, 2.8f);
+    drawGlassPaneTransparent(ctx, 33.5f, 2.15f, -4.3f, 5.1f, 2.8f, true);
+
+    // Supercar windshields & rear fastback glass (for all THREE supercars!)
+    for (float sx : {12.2f, 17.4f, 22.6f}) {
         quad(ctx, {sx - 0.73f, 1.01f, 2.43f}, {sx + 0.73f, 1.01f, 2.43f},
              {sx + 0.67f, 1.40f, 1.80f}, {sx - 0.67f, 1.40f, 1.80f},
              0, 0.72f, 0.70f, 0.16f, 0.34f, 0.48f, 120.0f, 0.58f);
@@ -1401,10 +1698,11 @@ void drawVillaTransparent(const RenderContext& ctx) {
              0, 0.72f, -0.70f, 0.14f, 0.30f, 0.44f, 115.0f, 0.58f);
     }
 
-    // Helicopter panoramic bubble cockpit canopy
+    // Helicopter panoramic bubble cockpit canopy (matching 1.24x scale at x = 15.6)
     glPushMatrix();
-    glTranslatef(13.9f, 4.72f, 0.2f);
+    glTranslatef(15.6f, 4.74f, 0.2f);
     glRotatef(-28.0f, 0.0f, 1.0f, 0.0f);
+    glScalef(1.24f, 1.24f, 1.24f);
     glTranslatef(0.0f, 1.18f, 1.25f);
     glScalef(0.84f, 0.62f, 1.05f);
     setMaterial(ctx, 0.18f, 0.42f, 0.58f, 125.0f, 0.0f, 0.0f, 0.0f, 0.52f);

@@ -70,15 +70,33 @@ void softCloudBank(float cx, float cy, float rx, float ry, float strength,
 }
 
 void drawSunOrMoon(const RenderContext& ctx, float width, float height) {
+    auto drawSunBeams = [&](float sx, float sy, float len, float r, float g, float b, float alpha) {
+        glBlendFunc(GL_SRC_ALPHA, GL_ONE);
+        for (int i = 0; i < 7; ++i) {
+            float a = -PI * 0.85f + static_cast<float>(i) * 0.22f + std::sin(ctx.timeSec * 0.35f + i) * 0.03f;
+            float spread = 0.06f + (i % 2) * 0.03f;
+            glBegin(GL_TRIANGLES);
+            glColor4f(r, g, b, alpha);
+            glVertex2f(sx, sy);
+            glColor4f(r, g, b, 0.0f);
+            glVertex2f(sx + std::cos(a - spread) * len, sy + std::sin(a - spread) * len);
+            glVertex2f(sx + std::cos(a + spread) * len, sy + std::sin(a + spread) * len);
+            glEnd();
+        }
+        glBlendFunc(GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA);
+    };
+
     if (ctx.mode == LightingMode::Daylight) {
         const float sx = width * 0.79f;
         const float sy = height * 0.81f;
+        drawSunBeams(sx, sy, width * 0.55f, 1.0f, 0.96f, 0.82f, 0.045f);
         softSkyEllipse(sx, sy, width * 0.15f, height * 0.20f, 0.11f, 1.0f, 0.94f, 0.76f);
         softSkyEllipse(sx, sy, width * 0.068f, height * 0.092f, 0.19f, 1.0f, 0.97f, 0.88f);
         softSkyEllipse(sx, sy, width * 0.021f, width * 0.021f, 0.74f, 1.0f, 0.99f, 0.94f);
     } else if (ctx.mode == LightingMode::Sunset) {
         const float sx = width * 0.76f;
         const float sy = height * 0.33f;
+        drawSunBeams(sx, sy, width * 0.65f, 1.0f, 0.66f, 0.32f, 0.065f);
         softSkyEllipse(sx, sy, width * 0.26f, height * 0.30f, 0.24f, 1.0f, 0.52f, 0.20f);
         softSkyEllipse(sx, sy, width * 0.12f, height * 0.15f, 0.36f, 1.0f, 0.76f, 0.40f);
         softSkyEllipse(sx, sy, width * 0.034f, width * 0.034f, 0.92f, 1.0f, 0.94f, 0.76f);
@@ -105,8 +123,8 @@ void drawSunOrMoon(const RenderContext& ctx, float width, float height) {
 }
 
 void drawDistantHills(const RenderContext& ctx) {
-    const float outerR = 96.0f;
-    const float innerR = 50.0f;
+    const float outerR = 138.0f;
+    const float innerR = 76.0f;
     const int segs = 72;
 
     float hillR = 0.23f, hillG = 0.39f, hillB = 0.24f;
@@ -244,81 +262,89 @@ void drawFlower(const RenderContext& ctx, float x, float yBase, float z,
 
 void drawEstateGateAndWalls(const RenderContext& ctx) {
     const auto& tex = getTextures();
-    // Perimeter walls enclosing the grand 44m x 36m estate
-    texturedBox(ctx, tex.limestone, 0.4f, 0.0f, 0.65f, -16.2f, 43.4f, 1.30f, 0.42f, 0.78f, 0.76f, 0.70f, 28);
-    box(ctx, 0.0f, 1.35f, -16.2f, 43.8f, 0.12f, 0.54f, 0.22f, 0.23f, 0.25f, 45);
+    // Grand Perimeter walls enclosing the 76m x 60m billionaire compound
+    texturedBox(ctx, tex.limestone, 0.4f, 0.0f, 0.72f, -27.5f, 75.4f, 1.44f, 0.46f, 0.78f, 0.76f, 0.70f, 28);
+    box(ctx, 0.0f, 1.50f, -27.5f, 75.8f, 0.14f, 0.58f, 0.22f, 0.23f, 0.25f, 45);
 
-    for (float sx : {-21.5f, 21.5f}) {
-        texturedBox(ctx, tex.limestone, 0.4f, sx, 0.65f, 1.4f, 0.42f, 1.30f, 35.4f, 0.78f, 0.76f, 0.70f, 28);
-        box(ctx, sx, 1.35f, 1.4f, 0.54f, 0.12f, 35.6f, 0.22f, 0.23f, 0.25f, 45);
+    for (float sx : {-37.5f, 37.5f}) {
+        texturedBox(ctx, tex.limestone, 0.4f, sx, 0.72f, 2.0f, 0.46f, 1.44f, 59.4f, 0.78f, 0.76f, 0.70f, 28);
+        box(ctx, sx, 1.50f, 2.0f, 0.58f, 0.14f, 59.6f, 0.22f, 0.23f, 0.25f, 45);
     }
 
-    // Front limestone plinth + black & gold wrought-iron estate railings along z = 19.0
-    texturedBox(ctx, tex.limestone, 0.4f, -7.2f, 0.34f, 19.0f, 28.6f, 0.68f, 0.40f, 0.78f, 0.76f, 0.70f, 30);
-    box(ctx, -7.2f, 1.56f, 19.0f, 28.2f, 0.06f, 0.06f, 0.10f, 0.11f, 0.12f, 75);
-    box(ctx, -7.2f, 0.80f, 19.0f, 28.2f, 0.05f, 0.05f, 0.10f, 0.11f, 0.12f, 75);
-    for (float x = -21.0f; x <= 6.8f; x += 0.58f) {
-        box(ctx, x, 1.18f, 19.0f, 0.045f, 0.92f, 0.045f, 0.11f, 0.12f, 0.13f, 75);
-        sphere(ctx, x, 1.66f, 19.0f, 0.03f, 0.055f, 0.03f, 0.88f, 0.70f, 0.28f, 100);
+    // Front limestone plinth + black & gold wrought-iron estate railings along z = 31.5
+    texturedBox(ctx, tex.limestone, 0.4f, -15.4f, 0.36f, 31.5f, 44.2f, 0.72f, 0.44f, 0.78f, 0.76f, 0.70f, 30);
+    box(ctx, -15.4f, 1.66f, 31.5f, 43.8f, 0.06f, 0.06f, 0.10f, 0.11f, 0.12f, 75);
+    box(ctx, -15.4f, 0.86f, 31.5f, 43.8f, 0.05f, 0.05f, 0.10f, 0.11f, 0.12f, 75);
+    for (float x = -36.8f; x <= 6.4f; x += 0.64f) {
+        box(ctx, x, 1.26f, 31.5f, 0.048f, 0.96f, 0.048f, 0.11f, 0.12f, 0.13f, 75);
+        sphere(ctx, x, 1.76f, 31.5f, 0.032f, 0.058f, 0.032f, 0.88f, 0.70f, 0.28f, 100);
     }
-    texturedBox(ctx, tex.limestone, 0.4f, 18.2f, 0.34f, 19.0f, 6.6f, 0.68f, 0.40f, 0.78f, 0.76f, 0.70f, 30);
-    box(ctx, 18.2f, 1.56f, 19.0f, 6.3f, 0.06f, 0.06f, 0.10f, 0.11f, 0.12f, 75);
-    for (float x = 15.2f; x <= 21.1f; x += 0.58f) {
-        box(ctx, x, 1.18f, 19.0f, 0.045f, 0.92f, 0.045f, 0.11f, 0.12f, 0.13f, 75);
-        sphere(ctx, x, 1.66f, 19.0f, 0.03f, 0.055f, 0.03f, 0.88f, 0.70f, 0.28f, 100);
+    texturedBox(ctx, tex.limestone, 0.4f, 27.4f, 0.36f, 31.5f, 20.2f, 0.72f, 0.44f, 0.78f, 0.76f, 0.70f, 30);
+    box(ctx, 27.4f, 1.66f, 31.5f, 19.8f, 0.06f, 0.06f, 0.10f, 0.11f, 0.12f, 75);
+    box(ctx, 27.4f, 0.86f, 31.5f, 19.8f, 0.05f, 0.05f, 0.10f, 0.11f, 0.12f, 75);
+    for (float x = 17.6f; x <= 37.0f; x += 0.64f) {
+        box(ctx, x, 1.26f, 31.5f, 0.048f, 0.96f, 0.048f, 0.11f, 0.12f, 0.13f, 75);
+        sphere(ctx, x, 1.76f, 31.5f, 0.032f, 0.058f, 0.032f, 0.88f, 0.70f, 0.28f, 100);
     }
 
-    // Monumental Grand Entry Gate Piers (x = 7.2 and x = 14.6, z = 19.0)
+    // Twin Guardhouse Gate Pavilions & Monumental Entry Gate Piers (opening x = 7.4 .. 16.6, z = 31.5)
     const float glow = ctx.warmLightStrength();
-    for (float gx : {7.2f, 14.6f}) {
-        texturedBox(ctx, tex.limestone, 0.5f, gx, 1.55f, 19.0f, 1.15f, 3.10f, 1.15f, 0.82f, 0.80f, 0.74f, 40);
-        box(ctx, gx, 3.18f, 19.0f, 1.38f, 0.22f, 1.38f, 0.72f, 0.70f, 0.64f, 50);
-        // Gold architectural crest & warm lantern atop each gate pier
-        box(ctx, gx, 1.95f, 19.60f, 0.44f, 0.44f, 0.06f, 0.88f, 0.70f, 0.30f, 105);
-        box(ctx, gx, 3.52f, 19.0f, 0.40f, 0.44f, 0.40f, 0.16f, 0.14f, 0.11f, 80);
-        box(ctx, gx, 3.80f, 19.0f, 0.52f, 0.12f, 0.52f, 0.14f, 0.12f, 0.10f, 80);
-        glowSphere(ctx, gx, 3.52f, 19.0f, 0.15f, 1.0f, 0.70f, 0.32f, 2.5f, 0.36f * glow);
+    for (float gx : {6.8f, 17.2f}) {
+        texturedBox(ctx, tex.limestone, 0.5f, gx, 1.85f, 31.5f, 1.35f, 3.70f, 1.35f, 0.82f, 0.80f, 0.74f, 40);
+        box(ctx, gx, 3.78f, 31.5f, 1.62f, 0.24f, 1.62f, 0.72f, 0.70f, 0.64f, 50);
+        box(ctx, gx, 2.25f, 32.22f, 0.52f, 0.52f, 0.06f, 0.88f, 0.70f, 0.30f, 105);
+        box(ctx, gx, 4.16f, 31.5f, 0.44f, 0.48f, 0.44f, 0.16f, 0.14f, 0.11f, 80);
+        box(ctx, gx, 4.46f, 31.5f, 0.58f, 0.12f, 0.58f, 0.14f, 0.12f, 0.10f, 80);
+        glowSphere(ctx, gx, 4.16f, 31.5f, 0.17f, 1.0f, 0.70f, 0.32f, 2.6f, 0.38f * glow);
+        drawLightBeamCone(ctx, gx, 1.42f, 31.5f, 1.35f, 0.16f, 2.60f, 1.0f, 0.72f, 0.36f, 0.14f * glow);
+    }
+    // Flanking Guardhouse Kiosks
+    for (float kx : {4.2f, 19.8f}) {
+        texturedBox(ctx, tex.limestone, 0.5f, kx, 1.45f, 30.8f, 2.8f, 2.90f, 2.6f, 0.80f, 0.78f, 0.72f, 38);
+        texturedBox(ctx, tex.roofSlate, 0.6f, kx, 3.05f, 30.8f, 3.3f, 0.36f, 3.1f, 0.14f, 0.15f, 0.17f, 52);
+        box(ctx, kx, 1.65f, 32.12f, 1.6f, 1.1f, 0.06f, 0.96f, 0.78f, 0.44f, 60,
+            0.55f * glow, 0.38f * glow, 0.16f * glow);
     }
     // Open swinging ornate black & gold wrought-iron gate leaves
     for (int side : {-1, 1}) {
-        float hingeX = (side < 0) ? 7.80f : 14.00f;
+        float hingeX = (side < 0) ? 7.55f : 16.45f;
         glPushMatrix();
-        glTranslatef(hingeX, 0.0f, 19.0f);
-        glRotatef(side < 0 ? -72.0f : 72.0f, 0.0f, 1.0f, 0.0f);
+        glTranslatef(hingeX, 0.0f, 31.5f);
+        glRotatef(side < 0 ? -74.0f : 74.0f, 0.0f, 1.0f, 0.0f);
         float dir = (side < 0) ? 1.0f : -1.0f;
-        box(ctx, dir * 1.55f, 2.05f, 0.0f, 3.10f, 0.08f, 0.07f, 0.10f, 0.11f, 0.12f, 85);
-        box(ctx, dir * 1.55f, 0.28f, 0.0f, 3.10f, 0.08f, 0.07f, 0.10f, 0.11f, 0.12f, 85);
-        for (int b = 0; b < 12; ++b) {
-            float bx = dir * (0.16f + b * 0.25f);
-            float archH = 1.85f + 0.45f * std::sin(PI * b / 11.0f);
-            box(ctx, bx, 0.28f + archH * 0.5f, 0.0f, 0.048f, archH, 0.048f, 0.12f, 0.13f, 0.14f, 85);
-            sphere(ctx, bx, 0.28f + archH + 0.06f, 0.0f, 0.04f, 0.07f, 0.04f, 0.88f, 0.70f, 0.28f, 105);
+        box(ctx, dir * 2.05f, 2.35f, 0.0f, 4.10f, 0.09f, 0.08f, 0.10f, 0.11f, 0.12f, 85);
+        box(ctx, dir * 2.05f, 0.30f, 0.0f, 4.10f, 0.09f, 0.08f, 0.10f, 0.11f, 0.12f, 85);
+        for (int b = 0; b < 15; ++b) {
+            float bx = dir * (0.18f + b * 0.27f);
+            float archH = 2.15f + 0.52f * std::sin(PI * b / 14.0f);
+            box(ctx, bx, 0.30f + archH * 0.5f, 0.0f, 0.052f, archH, 0.052f, 0.12f, 0.13f, 0.14f, 85);
+            sphere(ctx, bx, 0.30f + archH + 0.06f, 0.0f, 0.045f, 0.08f, 0.045f, 0.88f, 0.70f, 0.28f, 105);
         }
         glPopMatrix();
     }
 }
 
 void drawMotorCourtFountain(const RenderContext& ctx) {
-    // Grand circular limestone & gold-trimmed 3-tier fountain at (6.0, 14.0)
-    const float fx = 6.0f, fz = 14.0f;
-    taperedCylinder(ctx, fx, 0.0f, fz, 2.55f, 2.48f, 0.28f, 0.76f, 0.74f, 0.68f, 32, 38);
-    cylinder(ctx, fx, 0.24f, fz, 2.26f, 0.06f, 0.06f, 0.34f, 0.46f, 32, 100);
-    taperedCylinder(ctx, fx, 0.28f, fz, 0.48f, 0.30f, 1.15f, 0.82f, 0.80f, 0.74f, 22, 46);
-    taperedCylinder(ctx, fx, 1.28f, fz, 0.62f, 1.25f, 0.28f, 0.82f, 0.80f, 0.74f, 26, 46);
-    taperedCylinder(ctx, fx, 1.52f, fz, 0.28f, 0.18f, 0.80f, 0.84f, 0.82f, 0.76f, 20, 46);
-    taperedCylinder(ctx, fx, 2.20f, fz, 0.36f, 0.72f, 0.22f, 0.84f, 0.82f, 0.76f, 22, 46);
-    sphere(ctx, fx, 2.62f, fz, 0.20f, 0.28f, 0.20f, 0.90f, 0.74f, 0.34f, 105);
+    // Grand Monumental Circular Limestone & Gold 3-Tier Fountain at (6.8, 21.4)
+    const float fx = 6.8f, fz = 21.4f;
+    taperedCylinder(ctx, fx, 0.0f, fz, 3.45f, 3.35f, 0.34f, 0.78f, 0.76f, 0.70f, 36, 40);
+    cylinder(ctx, fx, 0.28f, fz, 3.05f, 0.07f, 0.06f, 0.35f, 0.48f, 36, 102);
+    taperedCylinder(ctx, fx, 0.34f, fz, 0.58f, 0.36f, 1.38f, 0.82f, 0.80f, 0.74f, 24, 48);
+    taperedCylinder(ctx, fx, 1.54f, fz, 0.78f, 1.65f, 0.34f, 0.82f, 0.80f, 0.74f, 28, 48);
+    taperedCylinder(ctx, fx, 1.84f, fz, 0.34f, 0.22f, 0.96f, 0.84f, 0.82f, 0.76f, 22, 48);
+    taperedCylinder(ctx, fx, 2.66f, fz, 0.44f, 0.94f, 0.26f, 0.84f, 0.82f, 0.76f, 24, 48);
+    sphere(ctx, fx, 3.16f, fz, 0.25f, 0.34f, 0.25f, 0.92f, 0.76f, 0.34f, 108);
 
     if (!ctx.shadowPass) {
         const float glow = ctx.warmLightStrength();
-        for (int i = 0; i < 10; ++i) {
-            float a = 2.0f * PI * static_cast<float>(i) / 10.0f;
-            float px = fx + std::cos(a) * 2.34f;
-            float pz = fz + std::sin(a) * 2.34f;
-            drawFlower(ctx, px, 0.16f, pz, (i % 2) ? 0.96f : 0.98f, (i % 2) ? 0.28f : 0.78f, 0.54f, 0.65f);
+        for (int i = 0; i < 14; ++i) {
+            float a = 2.0f * PI * static_cast<float>(i) / 14.0f;
+            float px = fx + std::cos(a) * 3.18f;
+            float pz = fz + std::sin(a) * 3.18f;
+            drawFlower(ctx, px, 0.18f, pz, (i % 2) ? 0.96f : 0.98f, (i % 2) ? 0.28f : 0.78f, 0.54f, 0.72f);
             if (i % 2 == 0) {
-                glowSphere(ctx, fx + std::cos(a) * 1.4f, 0.32f, fz + std::sin(a) * 1.4f,
-                           0.07f, 0.35f, 0.86f, 1.0f, 2.2f, 0.32f * glow);
+                glowSphere(ctx, fx + std::cos(a) * 1.95f, 0.38f, fz + std::sin(a) * 1.95f,
+                           0.08f, 0.35f, 0.86f, 1.0f, 2.4f, 0.34f * glow);
             }
         }
     }
@@ -328,93 +354,103 @@ void drawSunDeckAndCabana(const RenderContext& ctx) {
     const auto& tex = getTextures();
     const float glow = ctx.warmLightStrength();
 
-    // Expansive teak resort pool deck on the left of the infinity pool (x: -19.4 .. -15.0, z: 8.0 .. 14.8)
-    texturedBox(ctx, tex.wood, 0.55f, -17.2f, 0.08f, 11.4f, 4.4f, 0.16f, 7.0f, 0.68f, 0.46f, 0.28f, 36);
+    // Expansive Teak Resort Promenade along the pool (x: -31.2 .. -23.4, z: 9.2 .. 18.6)
+    texturedBox(ctx, tex.wood, 0.55f, -27.3f, 0.08f, 13.9f, 7.8f, 0.16f, 9.6f, 0.68f, 0.46f, 0.28f, 36);
 
-    // 4-Post Luxury Resort Cabana Daybed at (-17.5, 13.0)
-    const float cx = -17.5f, cz = 13.0f;
-    texturedBox(ctx, tex.wood, 0.8f, cx, 0.26f, cz, 2.6f, 0.16f, 2.4f, 0.52f, 0.32f, 0.17f, 38);
-    box(ctx, cx, 0.42f, cz, 2.35f, 0.18f, 2.15f, 0.96f, 0.94f, 0.89f, 16);
-    for (float px : {cx - 1.2f, cx + 1.2f}) {
-        for (float pz : {cz - 1.1f, cz + 1.1f}) {
-            texturedBox(ctx, tex.wood, 0.8f, px, 1.38f, pz, 0.12f, 2.30f, 0.12f, 0.46f, 0.27f, 0.14f, 40);
-            // Draped cream corner curtains
-            box(ctx, px + (px < cx ? 0.08f : -0.08f), 1.35f, pz, 0.22f, 2.05f, 0.22f, 0.96f, 0.95f, 0.91f, 14);
+    // TWO 4-Post Luxury Resort Cabana Daybeds
+    for (float cz : {11.4f, 16.4f}) {
+        const float cx = -28.6f;
+        texturedBox(ctx, tex.wood, 0.8f, cx, 0.26f, cz, 2.8f, 0.16f, 2.6f, 0.52f, 0.32f, 0.17f, 38);
+        box(ctx, cx, 0.42f, cz, 2.55f, 0.18f, 2.35f, 0.96f, 0.94f, 0.89f, 16);
+        for (float px : {cx - 1.3f, cx + 1.3f}) {
+            for (float pz : {cz - 1.2f, cz + 1.2f}) {
+                texturedBox(ctx, tex.wood, 0.8f, px, 1.44f, pz, 0.12f, 2.42f, 0.12f, 0.46f, 0.27f, 0.14f, 40);
+                box(ctx, px + (px < cx ? 0.08f : -0.08f), 1.40f, pz, 0.22f, 2.15f, 0.22f, 0.96f, 0.95f, 0.91f, 14);
+            }
         }
+        box(ctx, cx, 2.66f, cz, 2.95f, 0.12f, 2.75f, 0.97f, 0.95f, 0.90f, 16);
+        texturedBox(ctx, tex.wood, 0.8f, cx, 2.74f, cz, 3.05f, 0.08f, 2.85f, 0.48f, 0.29f, 0.15f, 40);
+        glowSphere(ctx, cx, 2.50f, cz, 0.11f, 1.0f, 0.74f, 0.36f, 2.5f, 0.36f * glow);
     }
-    // Cabana roof pergola + canopy fabric + warm pendant light
-    box(ctx, cx, 2.55f, cz, 2.75f, 0.12f, 2.55f, 0.97f, 0.95f, 0.90f, 16);
-    texturedBox(ctx, tex.wood, 0.8f, cx, 2.62f, cz, 2.85f, 0.08f, 2.65f, 0.48f, 0.29f, 0.15f, 40);
-    glowSphere(ctx, cx, 2.40f, cz, 0.10f, 1.0f, 0.74f, 0.36f, 2.4f, 0.34f * glow);
 
-    // Two luxury sun loungers facing the pool (+X)
-    for (float lz : {8.8f, 10.6f}) {
-        texturedBox(ctx, tex.wood, 1.0f, -16.8f, 0.28f, lz, 1.95f, 0.10f, 0.82f, 0.58f, 0.36f, 0.20f, 35);
-        box(ctx, -16.6f, 0.38f, lz, 1.38f, 0.11f, 0.74f, 0.95f, 0.93f, 0.88f, 18);
+    // Four luxury sun loungers facing the pool (+X)
+    for (float lz : {10.4f, 12.6f, 14.8f, 17.0f}) {
+        texturedBox(ctx, tex.wood, 1.0f, -25.1f, 0.28f, lz, 2.05f, 0.10f, 0.84f, 0.58f, 0.36f, 0.20f, 35);
+        box(ctx, -24.9f, 0.38f, lz, 1.45f, 0.11f, 0.76f, 0.95f, 0.93f, 0.88f, 18);
         glPushMatrix();
-        glTranslatef(-17.3f, 0.42f, lz);
+        glTranslatef(-25.6f, 0.42f, lz);
         glRotatef(-32.0f, 0.0f, 0.0f, 1.0f);
-        box(ctx, -0.32f, 0.06f, 0.0f, 0.72f, 0.11f, 0.74f, 0.96f, 0.94f, 0.90f, 18);
-        cylinder(ctx, -0.46f, 0.12f, -0.25f, 0.08f, 0.50f, 0.12f, 0.66f, 0.76f, 12);
+        box(ctx, -0.32f, 0.06f, 0.0f, 0.74f, 0.11f, 0.76f, 0.96f, 0.94f, 0.90f, 18);
+        cylinder(ctx, -0.46f, 0.12f, -0.25f, 0.08f, 0.52f, 0.12f, 0.66f, 0.76f, 12);
         glPopMatrix();
     }
 
-    // Cantilever Parasol Umbrella shading the loungers
-    cylinder(ctx, -18.5f, 0.16f, 9.7f, 0.07f, 2.75f, 0.16f, 0.17f, 0.18f, 12, 65);
-    box(ctx, -17.5f, 2.84f, 9.7f, 2.0f, 0.07f, 0.07f, 0.18f, 0.19f, 0.20f, 65);
-    taperedCylinder(ctx, -16.7f, 2.46f, 9.7f, 1.95f, 0.10f, 0.44f, 0.97f, 0.95f, 0.90f, 8, 18);
+    // Two Cantilever Parasol Umbrellas shading the loungers
+    for (float uz : {11.5f, 15.9f}) {
+        cylinder(ctx, -26.8f, 0.16f, uz, 0.075f, 2.85f, 0.16f, 0.17f, 0.18f, 12, 65);
+        box(ctx, -25.8f, 2.94f, uz, 2.1f, 0.07f, 0.07f, 0.18f, 0.19f, 0.20f, 65);
+        taperedCylinder(ctx, -25.0f, 2.54f, uz, 2.05f, 0.10f, 0.46f, 0.97f, 0.95f, 0.90f, 8, 18);
+    }
 }
 
 void drawTwinReflectingPondsAndBridge(const RenderContext& ctx) {
     const auto& tex = getTextures();
-    // Central grand marble ceremonial bridge leading to the villa front steps (x = 0.35, z = 8.2 .. 14.2)
-    texturedBox(ctx, tex.marble, 0.6f, 0.35f, 0.11f, 11.2f, 2.95f, 0.18f, 6.2f, 0.92f, 0.90f, 0.85f, 75);
-    // Low illuminated bridge edge curbs
-    box(ctx, -1.08f, 0.24f, 11.2f, 0.12f, 0.10f, 6.1f, 0.86f, 0.70f, 0.32f, 95);
-    box(ctx, 1.78f, 0.24f, 11.2f, 0.12f, 0.10f, 6.1f, 0.86f, 0.70f, 0.32f, 95);
+    // Grand Marble Ceremonial Bridge leading to the front steps (x = 0.35, z = 8.4 .. 17.2)
+    texturedBox(ctx, tex.marble, 0.6f, 0.35f, 0.11f, 12.8f, 3.20f, 0.18f, 9.0f, 0.92f, 0.90f, 0.85f, 75);
+    box(ctx, -1.20f, 0.24f, 12.8f, 0.12f, 0.10f, 8.9f, 0.86f, 0.70f, 0.32f, 95);
+    box(ctx, 1.90f, 0.24f, 12.8f, 0.12f, 0.10f, 8.9f, 0.86f, 0.70f, 0.32f, 95);
 
-    // Twin flanking pool basins
-    for (float px : {-2.45f, 3.15f}) {
-        box(ctx, px, 0.03f, 11.2f, 2.4f, 0.06f, 6.2f, 0.62f, 0.60f, 0.54f, 36);
-        texturedBox(ctx, tex.poolTile, 0.8f, px, 0.055f, 11.2f, 2.15f, 0.03f, 5.8f, 0.12f, 0.38f, 0.48f, 85);
+    // Twin flanking reflecting pool basins + Spiral Topiary Urns along bridge
+    for (float px : {-2.65f, 3.35f}) {
+        box(ctx, px, 0.03f, 12.8f, 2.6f, 0.06f, 9.0f, 0.62f, 0.60f, 0.54f, 36);
+        texturedBox(ctx, tex.poolTile, 0.8f, px, 0.055f, 12.8f, 2.35f, 0.03f, 8.6f, 0.12f, 0.38f, 0.48f, 85);
+    }
+    for (float bx : {-1.45f, 2.15f}) {
+        for (float bz : {8.9f, 16.7f}) {
+            taperedCylinder(ctx, bx, 0.04f, bz, 0.24f, 0.32f, 0.52f, 0.80f, 0.78f, 0.72f, 14, 42);
+            // 3-tier sculpted spiral topiary ball
+            sphere(ctx, bx, 0.74f, bz, 0.28f, 0.26f, 0.28f, 0.11f, 0.37f, 0.15f, 22);
+            sphere(ctx, bx, 1.08f, bz, 0.21f, 0.20f, 0.21f, 0.13f, 0.43f, 0.18f, 22);
+            sphere(ctx, bx, 1.36f, bz, 0.13f, 0.16f, 0.13f, 0.16f, 0.49f, 0.21f, 22);
+        }
     }
 }
 
 void drawPoolOpaqueAndWaterfall(const RenderContext& ctx) {
     const auto& tex = getTextures();
-    // Main Two-Tier Wet-Edge Infinity Pool (x: -14.8 .. -4.6, z: 7.8 .. 14.2)
-    texturedBox(ctx, tex.limestone, 0.45f, -9.7f, 0.14f, 11.0f, 10.9f, 0.28f, 7.1f, 0.76f, 0.74f, 0.68f, 40);
-    texturedBox(ctx, tex.poolTile, 0.55f, -9.7f, 0.23f, 11.0f, 10.1f, 0.08f, 6.3f, 0.14f, 0.58f, 0.70f, 92);
+    // Olympic-Scale Two-Tier Wet-Edge Infinity Pool (x: -22.2 .. -5.4, z: 9.2 .. 16.8) -> 16.8m x 7.6m!
+    texturedBox(ctx, tex.limestone, 0.45f, -13.8f, 0.14f, 13.0f, 17.6f, 0.28f, 8.3f, 0.76f, 0.74f, 0.68f, 40);
+    texturedBox(ctx, tex.poolTile, 0.55f, -13.8f, 0.23f, 13.0f, 16.7f, 0.08f, 7.5f, 0.14f, 0.58f, 0.70f, 92);
 
-    // Lower Infinity Catch Basin along front edge (z: 14.3 .. 15.3)
-    texturedBox(ctx, tex.limestone, 0.45f, -9.7f, 0.04f, 14.85f, 10.9f, 0.08f, 1.15f, 0.68f, 0.66f, 0.60f, 36);
-    texturedBox(ctx, tex.poolTile, 0.6f, -9.7f, 0.07f, 14.85f, 10.2f, 0.04f, 0.90f, 0.12f, 0.48f, 0.60f, 90);
+    // Lower Infinity Catch Basin along front edge (z: 16.9 .. 18.1)
+    texturedBox(ctx, tex.limestone, 0.45f, -13.8f, 0.04f, 17.55f, 17.6f, 0.08f, 1.30f, 0.68f, 0.66f, 0.60f, 36);
+    texturedBox(ctx, tex.poolTile, 0.6f, -13.8f, 0.07f, 17.55f, 16.8f, 0.04f, 1.00f, 0.12f, 0.48f, 0.60f, 90);
 
-    // Twin Stone Fire-Bowl Pedestals flanking the infinity pool edge
-    for (float bx : {-14.8f, -4.6f}) {
-        texturedBox(ctx, tex.limestone, 0.5f, bx, 0.58f, 14.4f, 0.72f, 1.16f, 0.72f, 0.78f, 0.76f, 0.70f, 40);
-        taperedCylinder(ctx, bx, 1.16f, 14.4f, 0.24f, 0.52f, 0.26f, 0.22f, 0.20f, 0.19f, 16, 65);
-        glowSphere(ctx, bx, 1.44f, 14.4f, 0.18f, 1.0f, 0.50f, 0.14f, 2.2f, 0.36f * (0.4f + 0.6f * ctx.warmLightStrength()));
+    // Three Stone Fire-Bowl Pedestals across the infinity pool front edge
+    for (float bx : {-22.2f, -13.8f, -5.4f}) {
+        texturedBox(ctx, tex.limestone, 0.5f, bx, 0.62f, 17.0f, 0.76f, 1.24f, 0.76f, 0.78f, 0.76f, 0.70f, 40);
+        taperedCylinder(ctx, bx, 1.24f, 17.0f, 0.26f, 0.56f, 0.28f, 0.22f, 0.20f, 0.19f, 16, 65);
+        glowSphere(ctx, bx, 1.54f, 17.0f, 0.19f, 1.0f, 0.50f, 0.14f, 2.3f, 0.38f * (0.4f + 0.6f * ctx.warmLightStrength()));
     }
 
-    // Elevated Circular Jacuzzi / Spa at (-15.5, 7.2)
-    taperedCylinder(ctx, -15.5f, 0.0f, 7.2f, 1.80f, 1.74f, 0.72f, 0.74f, 0.72f, 0.66f, 26, 40);
-    cylinder(ctx, -15.5f, 0.60f, 7.2f, 1.50f, 0.06f, 0.08f, 0.44f, 0.56f, 26, 92);
+    // Elevated Circular Jacuzzi / Spa at (-23.6, 8.6)
+    taperedCylinder(ctx, -23.6f, 0.0f, 8.6f, 2.05f, 1.98f, 0.76f, 0.74f, 0.72f, 0.66f, 28, 40);
+    cylinder(ctx, -23.6f, 0.64f, 8.6f, 1.72f, 0.06f, 0.08f, 0.44f, 0.56f, 28, 92);
 
-    // Slate Waterfall Feature Wall behind left side of pool (-12.0, 6.75)
-    texturedBox(ctx, tex.roofSlate, 0.55f, -12.0f, 1.35f, 6.75f, 3.3f, 2.70f, 0.58f, 0.34f, 0.36f, 0.38f, 44);
-    box(ctx, -12.0f, 2.78f, 6.75f, 3.60f, 0.22f, 0.80f, 0.14f, 0.15f, 0.16f, 58);
-    for (float px : {-13.95f, -10.05f}) {
-        texturedBox(ctx, tex.limestone, 0.5f, px, 0.75f, 6.75f, 0.68f, 1.50f, 0.68f, 0.76f, 0.74f, 0.68f, 38);
-        drawShrub(ctx, px, 6.75f, 0.60f);
+    // Wide Slate Waterfall Feature Wall behind pool (-14.8, 7.9, 5.2m wide!)
+    texturedBox(ctx, tex.roofSlate, 0.55f, -14.8f, 1.50f, 7.90f, 5.2f, 3.00f, 0.62f, 0.34f, 0.36f, 0.38f, 44);
+    box(ctx, -14.8f, 3.08f, 7.90f, 5.50f, 0.24f, 0.86f, 0.14f, 0.15f, 0.16f, 58);
+    for (float px : {-17.75f, -11.85f}) {
+        texturedBox(ctx, tex.limestone, 0.5f, px, 0.82f, 7.90f, 0.74f, 1.64f, 0.74f, 0.76f, 0.74f, 0.68f, 38);
+        drawShrub(ctx, px, 7.90f, 0.65f);
     }
 }
 
 void drawAnimatedPoolWaterAndParticles(const RenderContext& ctx) {
     const auto& tex = getTextures();
-    const float minX = -14.70f, maxX = -4.70f;
-    const float minZ = 7.85f, maxZ = 14.15f;
-    const int nx = 36, nz = 24;
+    const float minX = -22.10f, maxX = -5.50f;
+    const float minZ = 9.25f, maxZ = 16.75f;
+    const int nx = 44, nz = 26;
     const float baseY = 0.305f;
     const float t = ctx.timeSec;
 
@@ -473,16 +509,16 @@ void drawAnimatedPoolWaterAndParticles(const RenderContext& ctx) {
     }
 
     // Wet-edge infinity waterfall sheet spilling down the front face of the pool
-    texturedQuad(ctx, tex.caustic, uShift, -t * 1.1f, 3.0f + uShift, 1.0f - t * 1.1f,
-                 {-14.6f, 0.29f, 14.32f}, {-4.8f, 0.29f, 14.32f},
-                 {-4.8f, 0.08f, 14.42f}, {-14.6f, 0.08f, 14.42f},
+    texturedQuad(ctx, tex.caustic, uShift, -t * 1.1f, 4.0f + uShift, 1.0f - t * 1.1f,
+                 {-22.0f, 0.29f, 16.92f}, {-5.6f, 0.29f, 16.92f},
+                 {-5.6f, 0.08f, 17.04f}, {-22.0f, 0.08f, 17.04f},
                  0.0f, 0.15f, 0.98f, 0.45f, 0.86f, 0.96f, 115.0f, 0.72f);
 
     // Twin front reflecting ponds water
-    for (float px : {-2.45f, 3.15f}) {
-        texturedQuad(ctx, tex.caustic, uShift, vShift, 1.2f + uShift, 2.2f + vShift,
-                     {px - 1.05f, 0.075f, 14.1f}, {px + 1.05f, 0.075f, 14.1f},
-                     {px + 1.05f, 0.075f, 8.3f}, {px - 1.05f, 0.075f, 8.3f},
+    for (float px : {-2.65f, 3.35f}) {
+        texturedQuad(ctx, tex.caustic, uShift, vShift, 1.2f + uShift, 2.8f + vShift,
+                     {px - 1.15f, 0.075f, 17.1f}, {px + 1.15f, 0.075f, 17.1f},
+                     {px + 1.15f, 0.075f, 8.5f}, {px - 1.15f, 0.075f, 8.5f},
                      0, 1, 0, wr * 0.9f, wg * 0.95f, wb, 115.0f, 0.74f);
     }
 
@@ -490,79 +526,79 @@ void drawAnimatedPoolWaterAndParticles(const RenderContext& ctx) {
     setMaterial(ctx, 0.18f, 0.74f, 0.88f, 118.0f, 0.02f, 0.14f, 0.20f, 0.82f);
     glBegin(GL_TRIANGLE_FAN);
     glNormal3f(0, 1, 0);
-    glVertex3f(-15.5f, 0.68f + 0.015f * std::sin(t * 5.0f), 7.2f);
+    glVertex3f(-23.6f, 0.72f + 0.015f * std::sin(t * 5.0f), 8.6f);
     for (int i = 0; i <= 24; ++i) {
         float a = 2.0f * PI * static_cast<float>(i) / 24.0f;
-        float h = 0.675f + 0.012f * std::sin(a * 4.0f + t * 5.5f);
-        glVertex3f(-15.5f + std::cos(a) * 1.49f, h, 7.2f + std::sin(a) * 1.49f);
+        float h = 0.715f + 0.012f * std::sin(a * 4.0f + t * 5.5f);
+        glVertex3f(-23.6f + std::cos(a) * 1.71f, h, 8.6f + std::sin(a) * 1.71f);
     }
     glEnd();
-    quad(ctx, {-14.5f, 0.68f, 7.82f}, {-13.8f, 0.68f, 7.82f},
-         {-13.8f, 0.30f, 7.98f}, {-14.5f, 0.30f, 7.98f},
+    quad(ctx, {-22.4f, 0.72f, 9.25f}, {-21.5f, 0.72f, 9.25f},
+         {-21.5f, 0.30f, 9.45f}, {-22.4f, 0.30f, 9.45f},
          0.0f, 0.28f, 0.96f, 0.42f, 0.86f, 0.95f, 110.0f, 0.74f);
 
-    // Main Slate Wall Cascading Waterfall
-    texturedQuad(ctx, tex.caustic, 0.0f, -t * 1.4f, 1.3f, 1.7f - t * 1.4f,
-                 {-13.35f, 2.66f, 7.06f}, {-10.65f, 2.66f, 7.06f},
-                 {-10.65f, 0.30f, 7.90f}, {-13.35f, 0.30f, 7.90f},
+    // Main Slate Wall Cascading Waterfall (5.2m wide)
+    texturedQuad(ctx, tex.caustic, 0.0f, -t * 1.4f, 1.8f, 1.8f - t * 1.4f,
+                 {-17.15f, 2.94f, 8.24f}, {-12.45f, 2.94f, 8.24f},
+                 {-12.45f, 0.30f, 9.26f}, {-17.15f, 0.30f, 9.26f},
                  0.0f, 0.30f, 0.95f, 0.48f, 0.88f, 0.98f, 115.0f, 0.76f);
 
     glDisable(GL_LIGHTING);
-    for (int i = 0; i < 20; ++i) {
-        float lane = static_cast<float>(i % 10) / 9.0f;
-        float x = lerp(-13.25f, -10.75f, lane);
+    for (int i = 0; i < 28; ++i) {
+        float lane = static_cast<float>(i % 14) / 13.0f;
+        float x = lerp(-17.05f, -12.55f, lane);
         float phase = std::fmod(t * 1.35f + hash2D(i, 5), 1.0f);
-        float yTop = lerp(2.60f, 0.44f, phase);
-        float zTop = lerp(7.08f, 7.85f, phase);
+        float yTop = lerp(2.88f, 0.44f, phase);
+        float zTop = lerp(8.26f, 9.20f, phase);
         glLineWidth(1.6f);
         glColor4f(0.84f, 0.96f, 1.0f, 0.72f * (1.0f - phase * 0.4f));
         glBegin(GL_LINES);
         glVertex3f(x, yTop, zTop);
-        glVertex3f(x, std::max(0.30f, yTop - 0.34f), zTop + 0.10f);
+        glVertex3f(x, std::max(0.30f, yTop - 0.36f), zTop + 0.12f);
         glEnd();
     }
-    for (int i = 0; i < 14; ++i) {
-        float phase = std::fmod(t * 2.1f + i * 0.071f, 1.0f);
-        float sx = lerp(-13.25f, -10.75f, hash2D(i, 19));
-        float sy = 0.32f + std::sin(phase * PI) * 0.28f;
-        float sz = 7.92f + phase * 0.36f;
+    for (int i = 0; i < 18; ++i) {
+        float phase = std::fmod(t * 2.1f + i * 0.055f, 1.0f);
+        float sx = lerp(-17.05f, -12.55f, hash2D(i, 19));
+        float sy = 0.32f + std::sin(phase * PI) * 0.30f;
+        float sz = 9.28f + phase * 0.40f;
         glColor4f(0.90f, 0.98f, 1.0f, (1.0f - phase) * 0.55f);
         glPushMatrix();
         glTranslatef(sx, sy, sz);
-        glutSolidSphere(0.06f + 0.06f * phase, 8, 6);
+        glutSolidSphere(0.065f + 0.065f * phase, 8, 6);
         glPopMatrix();
     }
 
-    // Animated Fire-Bowl Flames at pool front corners
+    // Animated Fire-Bowl Flames across pool front edge
     glBlendFunc(GL_SRC_ALPHA, GL_ONE);
-    for (float bx : {-14.8f, -4.6f}) {
+    for (float bx : {-22.2f, -13.8f, -5.4f}) {
         for (int i = 0; i < 5; ++i) {
             float phase = t * 5.6f + static_cast<float>(i) * 1.3f + bx;
-            float ox = std::sin(phase * 1.4f) * 0.11f;
-            float oz = std::cos(phase * 1.2f) * 0.11f;
-            float h = 0.32f + 0.18f * (0.5f + 0.5f * std::sin(phase * 2.2f));
-            glColor4f(1.0f, 0.48f + (i % 2) * 0.16f, 0.08f, 0.72f);
+            float ox = std::sin(phase * 1.4f) * 0.12f;
+            float oz = std::cos(phase * 1.2f) * 0.12f;
+            float h = 0.36f + 0.20f * (0.5f + 0.5f * std::sin(phase * 2.2f));
+            glColor4f(1.0f, 0.48f + (i % 2) * 0.16f, 0.08f, 0.74f);
             glPushMatrix();
-            glTranslatef(bx + ox, 1.42f, 14.4f + oz);
+            glTranslatef(bx + ox, 1.52f, 17.0f + oz);
             glRotatef(-90.0f, 1.0f, 0.0f, 0.0f);
-            glutSolidCone(0.11f, h, 8, 2);
+            glutSolidCone(0.12f, h, 8, 2);
             glPopMatrix();
         }
     }
 
-    // Motor-court Fountain Animated Water Arcs
+    // Motor-court Imperial Fountain Animated Water Arcs
     glBlendFunc(GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA);
-    const float fx = 6.0f, fz = 14.0f;
-    for (int i = 0; i < 10; ++i) {
-        float a = 2.0f * PI * static_cast<float>(i) / 10.0f + t * 0.18f;
-        float phase = std::fmod(t * 1.45f + i * 0.10f, 1.0f);
-        float px = fx + std::cos(a) * (0.28f + phase * 0.96f);
-        float pz = fz + std::sin(a) * (0.28f + phase * 0.96f);
-        float py = 2.66f + 0.50f * std::sin(phase * PI) - phase * 1.30f;
+    const float fx = 6.8f, fz = 21.4f;
+    for (int i = 0; i < 14; ++i) {
+        float a = 2.0f * PI * static_cast<float>(i) / 14.0f + t * 0.18f;
+        float phase = std::fmod(t * 1.45f + i * 0.071f, 1.0f);
+        float px = fx + std::cos(a) * (0.34f + phase * 1.28f);
+        float pz = fz + std::sin(a) * (0.34f + phase * 1.28f);
+        float py = 3.16f + 0.58f * std::sin(phase * PI) - phase * 1.55f;
         glColor4f(0.84f, 0.96f, 1.0f, 0.68f);
         glPushMatrix();
         glTranslatef(px, py, pz);
-        glutSolidSphere(0.048f, 6, 5);
+        glutSolidSphere(0.052f, 6, 5);
         glPopMatrix();
     }
 
@@ -570,11 +606,43 @@ void drawAnimatedPoolWaterAndParticles(const RenderContext& ctx) {
     glDepthMask(GL_TRUE);
     glDisable(GL_BLEND);
 
-    const float poolGlow = ctx.isNight() ? 0.62f : (ctx.isSunset() ? 0.38f : 0.14f);
-    for (float lx : {-13.2f, -9.7f, -6.2f}) {
-        glowSphere(ctx, lx, 0.28f, 14.0f, 0.11f, 0.22f, 0.86f, 1.0f, 3.0f, poolGlow);
+    // Floating glowing lotus lanterns on the twin reflecting ponds + rising Jacuzzi spa mist
+    if (ctx.warmLightStrength() > 0.15f) {
+        const float lGlow = ctx.warmLightStrength();
+        for (float px : {-2.65f, 3.35f}) {
+            for (int k = 0; k < 3; ++k) {
+                float lz = 10.2f + k * 2.5f + std::sin(t * 0.8f + k + px) * 0.28f;
+                float lx = px + std::cos(t * 0.7f + k) * 0.32f;
+                glowSphere(ctx, lx, 0.12f, lz, 0.075f, 1.0f, 0.74f, 0.38f, 2.4f, 0.34f * lGlow);
+            }
+        }
     }
-    glowSphere(ctx, -15.5f, 0.64f, 7.2f, 0.10f, 0.26f, 0.88f, 1.0f, 2.5f, poolGlow);
+    // Soft rising mist puffs above heated circular Jacuzzi Spa (-23.6, 0.76, 8.6)
+    glDisable(GL_LIGHTING);
+    glEnable(GL_BLEND);
+    glBlendFunc(GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA);
+    glDepthMask(GL_FALSE);
+    for (int i = 0; i < 6; ++i) {
+        float phase = std::fmod(t * 0.45f + static_cast<float>(i) * 0.166f, 1.0f);
+        float a = 2.0f * PI * static_cast<float>(i) / 6.0f + t * 0.25f;
+        float mx = -23.6f + std::cos(a) * (0.45f + phase * 0.55f);
+        float mz = 8.6f + std::sin(a) * (0.45f + phase * 0.55f);
+        float my = 0.76f + phase * 0.95f;
+        glColor4f(0.92f, 0.97f, 1.0f, (1.0f - phase) * 0.16f);
+        glPushMatrix();
+        glTranslatef(mx, my, mz);
+        glutSolidSphere(0.18f + 0.22f * phase, 8, 6);
+        glPopMatrix();
+    }
+    glEnable(GL_LIGHTING);
+    glDepthMask(GL_TRUE);
+    glDisable(GL_BLEND);
+
+    const float poolGlow = ctx.isNight() ? 0.64f : (ctx.isSunset() ? 0.40f : 0.14f);
+    for (float lx : {-19.5f, -15.6f, -11.8f, -8.0f}) {
+        glowSphere(ctx, lx, 0.28f, 16.6f, 0.12f, 0.22f, 0.86f, 1.0f, 3.0f, poolGlow);
+    }
+    glowSphere(ctx, -23.6f, 0.68f, 8.6f, 0.11f, 0.26f, 0.88f, 1.0f, 2.5f, poolGlow);
 }
 
 void drawKoiPondOpaque(const RenderContext& ctx) {
@@ -977,60 +1045,141 @@ void drawKoiPondWaterAndFish(const RenderContext& ctx) {
     glDisable(GL_BLEND);
 }
 
+void drawTennisCourtAndGazebo(const RenderContext& ctx) {
+    const auto& tex = getTextures();
+    const float glow = ctx.warmLightStrength();
+
+    // --- REAR-EAST CHAMPIONSHIP TENNIS COURT (x: 15.5 .. 33.5, z: -24.5 .. -11.0) ---
+    const float tx = 24.5f, tz = -17.75f;
+    // Outer stone apron & tournament blue-emerald hardcourt surface
+    texturedBox(ctx, tex.limestone, 0.45f, tx, 0.03f, tz, 18.8f, 0.06f, 13.8f, 0.66f, 0.64f, 0.58f, 30);
+    box(ctx, tx, 0.065f, tz, 17.6f, 0.03f, 12.6f, 0.14f, 0.36f, 0.52f, 24);
+    box(ctx, tx, 0.078f, tz, 14.6f, 0.02f, 8.6f, 0.16f, 0.46f, 0.34f, 22);
+    // Crisp white tournament court lines
+    box(ctx, tx, 0.092f, tz - 4.25f, 14.6f, 0.015f, 0.09f, 0.96f, 0.96f, 0.96f, 30);
+    box(ctx, tx, 0.092f, tz + 4.25f, 14.6f, 0.015f, 0.09f, 0.96f, 0.96f, 0.96f, 30);
+    box(ctx, tx, 0.092f, tz - 3.25f, 14.6f, 0.015f, 0.07f, 0.96f, 0.96f, 0.96f, 30);
+    box(ctx, tx, 0.092f, tz + 3.25f, 14.6f, 0.015f, 0.07f, 0.96f, 0.96f, 0.96f, 30);
+    box(ctx, tx - 7.30f, 0.092f, tz, 0.09f, 0.015f, 8.55f, 0.96f, 0.96f, 0.96f, 30);
+    box(ctx, tx + 7.30f, 0.092f, tz, 0.09f, 0.015f, 8.55f, 0.96f, 0.96f, 0.96f, 30);
+    box(ctx, tx - 3.95f, 0.092f, tz, 0.07f, 0.015f, 6.55f, 0.96f, 0.96f, 0.96f, 30);
+    box(ctx, tx + 3.95f, 0.092f, tz, 0.07f, 0.015f, 6.55f, 0.96f, 0.96f, 0.96f, 30);
+    box(ctx, tx, 0.092f, tz, 7.90f, 0.015f, 0.07f, 0.96f, 0.96f, 0.96f, 30);
+    // Center tennis net & posts
+    cylinder(ctx, tx, 0.08f, tz - 4.55f, 0.06f, 1.05f, 0.14f, 0.15f, 0.16f, 10, 70);
+    cylinder(ctx, tx, 0.08f, tz + 4.55f, 0.06f, 1.05f, 0.14f, 0.15f, 0.16f, 10, 70);
+    box(ctx, tx, 0.98f, tz, 0.05f, 0.09f, 9.10f, 0.96f, 0.96f, 0.96f, 30);
+    box(ctx, tx, 0.56f, tz, 0.03f, 0.80f, 9.05f, 0.16f, 0.18f, 0.20f, 18);
+    // Court perimeter posts & 4 stadium floodlights
+    for (float fx : {tx - 9.0f, tx + 9.0f}) {
+        for (float fz : {tz - 6.4f, tz + 6.4f}) {
+            cylinder(ctx, fx, 0.06f, fz, 0.09f, 5.20f, 0.16f, 0.17f, 0.19f, 10, 68);
+            box(ctx, fx, 5.28f, fz, 0.55f, 0.24f, 0.36f, 0.20f, 0.21f, 0.23f, 75);
+            glowSphere(ctx, fx, 5.14f, fz, 0.14f, 0.96f, 0.98f, 1.0f, 2.5f, 0.35f * glow);
+        }
+    }
+
+    // --- REAR-CENTER CLASSICAL OCTAGONAL MARBLE GAZEBO (x = 0.0, z = -21.2) ---
+    const float gx = 0.0f, gz = -21.2f;
+    taperedCylinder(ctx, gx, 0.0f, gz, 3.35f, 3.25f, 0.24f, 0.82f, 0.80f, 0.74f, 8, 45);
+    taperedCylinder(ctx, gx, 0.24f, gz, 3.05f, 2.98f, 0.18f, 0.92f, 0.89f, 0.84f, 8, 75);
+    for (int i = 0; i < 8; ++i) {
+        float a = 2.0f * PI * static_cast<float>(i) / 8.0f + PI / 8.0f;
+        float px = gx + std::cos(a) * 2.55f;
+        float pz = gz + std::sin(a) * 2.55f;
+        taperedCylinder(ctx, px, 0.42f, pz, 0.18f, 0.14f, 2.95f, 0.88f, 0.86f, 0.80f, 14, 52);
+        box(ctx, px, 3.42f, pz, 0.44f, 0.16f, 0.44f, 0.86f, 0.83f, 0.76f, 55);
+    }
+    // Domed slate & champagne-gold gazebo roof + warm lantern
+    taperedCylinder(ctx, gx, 3.50f, gz, 3.35f, 2.75f, 0.45f, 0.16f, 0.17f, 0.19f, 8, 55);
+    taperedCylinder(ctx, gx, 3.95f, gz, 2.75f, 0.28f, 1.35f, 0.18f, 0.19f, 0.22f, 8, 60);
+    sphere(ctx, gx, 5.42f, gz, 0.22f, 0.34f, 0.22f, 0.90f, 0.72f, 0.30f, 105);
+    glowSphere(ctx, gx, 3.12f, gz, 0.18f, 1.0f, 0.78f, 0.42f, 2.8f, 0.38f * glow);
+    // Cascading Bougainvillea floral clusters & foliage garlands draped along the gazebo eaves
+    if (!ctx.shadowPass) {
+        for (int i = 0; i < 16; ++i) {
+            float a = 2.0f * PI * static_cast<float>(i) / 16.0f;
+            float bx = gx + std::cos(a) * 2.95f;
+            float bz = gz + std::sin(a) * 2.95f;
+            sphere(ctx, bx, 3.42f, bz, 0.36f, 0.26f, 0.36f, 0.14f, 0.42f, 0.18f, 18);
+            sphere(ctx, bx + std::cos(a) * 0.12f, 3.36f, bz + std::sin(a) * 0.12f,
+                   0.24f, 0.22f, 0.24f,
+                   (i % 2) ? 0.92f : 0.86f, (i % 2) ? 0.18f : 0.28f, (i % 2) ? 0.52f : 0.68f, 26);
+        }
+    }
+    // Stone pathway connecting rear terrace to gazebo
+    texturedBox(ctx, tex.limestone, 0.5f, 0.0f, 0.04f, -16.6f, 2.6f, 0.08f, 4.8f, 0.80f, 0.78f, 0.72f, 36);
+}
+
 void drawGardenAccents(const RenderContext& ctx) {
     const float colours[][3] = {
         {0.96f, 0.24f, 0.40f}, {0.96f, 0.58f, 0.14f}, {0.70f, 0.34f, 0.90f},
         {0.98f, 0.78f, 0.86f}, {0.98f, 0.92f, 0.58f}, {0.24f, 0.65f, 0.95f}
     };
-    for (int i = 0; i < 6; ++i) {
-        float z = 8.4f + i * 1.0f;
+    for (int i = 0; i < 8; ++i) {
+        float z = 8.6f + i * 1.10f;
         const float* c = colours[i % 6];
-        drawFlower(ctx, -3.85f, 0.0f, z, c[0], c[1], c[2], 0.82f);
-        drawFlower(ctx, 4.55f, 0.0f, z, c[(i + 2) % 6], c[(i + 1) % 6], c[2], 0.82f);
+        drawFlower(ctx, -4.15f, 0.0f, z, c[0], c[1], c[2], 0.84f);
+        drawFlower(ctx, 4.85f, 0.0f, z, c[(i + 2) % 6], c[(i + 1) % 6], c[2], 0.84f);
     }
-    for (int i = 0; i < 18; ++i) {
-        float x = -14.6f + i * 0.58f;
+    for (int i = 0; i < 24; ++i) {
+        float x = -22.0f + i * 0.72f;
         const float* c = colours[i % 6];
-        drawFlower(ctx, x, 0.0f, 15.8f, c[0], c[1], c[2], 0.80f);
+        drawFlower(ctx, x, 0.0f, 18.8f, c[0], c[1], c[2], 0.82f);
     }
-    for (int i = 0; i < 16; ++i) {
-        float x = -16.0f + i * 2.15f;
+    for (int i = 0; i < 24; ++i) {
+        float x = -30.0f + i * 2.55f;
         const float* c = colours[(i + 1) % 6];
-        drawShrub(ctx, x, -14.4f, 0.64f);
-        drawFlower(ctx, x - 0.3f, 0.0f, -13.8f, c[0], c[1], c[2], 0.78f);
-        drawFlower(ctx, x + 0.3f, 0.0f, -13.8f, c[2], c[0], c[1], 0.78f);
+        drawShrub(ctx, x, -25.8f, 0.68f);
+        drawFlower(ctx, x - 0.35f, 0.0f, -25.0f, c[0], c[1], c[2], 0.82f);
+        drawFlower(ctx, x + 0.35f, 0.0f, -25.0f, c[2], c[0], c[1], 0.82f);
     }
 
     const float glow = ctx.warmLightStrength();
     const float bollardCoords[][2] = {
-        {-1.45f, 8.8f}, {-1.45f, 12.2f}, {2.15f, 8.8f}, {2.15f, 12.2f},
-        {8.6f, 16.0f}, {14.6f, 16.0f}, {18.2f, 11.2f}, {18.2f, 6.2f}
+        {-1.55f, 9.5f}, {-1.55f, 13.5f}, {-1.55f, 17.0f},
+        {2.25f, 9.5f}, {2.25f, 13.5f}, {2.25f, 17.0f},
+        {7.4f, 26.5f}, {7.4f, 29.5f}, {16.6f, 26.5f}, {16.6f, 29.5f},
+        {27.8f, 15.0f}, {27.8f, 9.0f}
     };
     for (const auto& pt : bollardCoords) {
-        box(ctx, pt[0], 0.42f, pt[1], 0.24f, 0.84f, 0.24f, 0.20f, 0.21f, 0.22f, 40);
-        box(ctx, pt[0], 0.88f, pt[1], 0.32f, 0.08f, 0.32f, 0.86f, 0.68f, 0.30f, 85);
-        glowSphere(ctx, pt[0], 0.78f, pt[1], 0.09f, 1.0f, 0.68f, 0.30f, 2.5f, 0.32f * glow);
+        box(ctx, pt[0], 0.44f, pt[1], 0.25f, 0.88f, 0.25f, 0.20f, 0.21f, 0.22f, 40);
+        box(ctx, pt[0], 0.92f, pt[1], 0.34f, 0.08f, 0.34f, 0.86f, 0.68f, 0.30f, 85);
+        glowSphere(ctx, pt[0], 0.82f, pt[1], 0.095f, 1.0f, 0.68f, 0.30f, 2.5f, 0.34f * glow);
     }
 }
 
 void drawTreesAndShrubs(const RenderContext& ctx) {
-    drawPalm(ctx, 19.2f, 2.0f, 1.24f);
-    drawPalm(ctx, -19.2f, 16.2f, 1.05f);
-    drawPalm(ctx, 19.2f, 15.2f, 1.05f);
-    drawPalm(ctx, 18.8f, -12.2f, 1.12f);
+    // Grand Palm-Lined Boulevard & Compound Perimeter
+    for (float pz : {23.0f, 27.5f}) {
+        drawPalm(ctx, 5.2f, pz, 1.18f);
+        drawPalm(ctx, 18.8f, pz, 1.18f);
+    }
+    drawPalm(ctx, -33.2f, 3.5f, 1.28f);
+    drawPalm(ctx, 32.5f, 3.5f, 1.28f);
+    drawPalm(ctx, -33.5f, 22.5f, 1.15f);
+    drawPalm(ctx, 32.5f, 22.5f, 1.15f);
+    drawPalm(ctx, -29.5f, -20.5f, 1.22f);
+    drawPalm(ctx, 34.5f, -24.0f, 1.20f);
 
-    drawCypress(ctx, 5.5f, 17.6f, 1.10f);
-    drawCypress(ctx, 16.4f, 17.6f, 1.10f);
-    drawCypress(ctx, -19.8f, 17.4f, 1.22f);
-    drawCypress(ctx, -19.6f, -14.6f, 1.32f);
-    drawCypress(ctx, 19.6f, -14.6f, 1.32f);
-    drawCypress(ctx, 19.5f, -5.8f, 1.18f);
+    // Tall Mediterranean Cypress Spires framing gates, corners & rear axis
+    drawCypress(ctx, 2.8f, 29.8f, 1.18f);
+    drawCypress(ctx, 21.2f, 29.8f, 1.18f);
+    drawCypress(ctx, -34.8f, 29.2f, 1.28f);
+    drawCypress(ctx, 34.8f, 29.2f, 1.28f);
+    drawCypress(ctx, -34.5f, -25.2f, 1.38f);
+    drawCypress(ctx, 34.8f, -25.5f, 1.38f);
+    drawCypress(ctx, -5.8f, -21.2f, 1.20f);
+    drawCypress(ctx, 5.8f, -21.2f, 1.20f);
 
-    drawCanopyTree(ctx, 17.8f, -8.8f, 1.28f);
-    drawCanopyTree(ctx, -19.8f, 7.8f, 1.05f);
+    // Lush Canopy Shade Trees
+    drawCanopyTree(ctx, -29.5f, -11.5f, 1.42f);
+    drawCanopyTree(ctx, 31.5f, -5.5f, 1.35f);
+    drawCanopyTree(ctx, -34.0f, 13.0f, 1.15f);
+    drawCanopyTree(ctx, -24.5f, 24.5f, 1.25f);
 
-    for (int i = 0; i < 7; ++i) {
-        drawShrub(ctx, -16.8f + i * 2.1f, 17.8f, 0.74f);
+    for (int i = 0; i < 12; ++i) {
+        drawShrub(ctx, -32.5f + i * 2.8f, 29.8f, 0.78f);
     }
 }
 
@@ -1038,10 +1187,10 @@ void drawAmbientCritters(const RenderContext& ctx) {
     if (ctx.shadowPass) return;
     if (ctx.mode == LightingMode::Daylight) {
         glDisable(GL_LIGHTING);
-        for (int i = 0; i < 7; ++i) {
+        for (int i = 0; i < 10; ++i) {
             float t = ctx.timeSec * 1.3f + i * 1.7f;
-            float bx = -12.0f + i * 4.0f + std::sin(t * 0.9f) * 1.3f;
-            float bz = 12.0f + std::cos(t * 0.7f) * 2.4f;
+            float bx = -22.0f + i * 5.0f + std::sin(t * 0.9f) * 1.5f;
+            float bz = 14.0f + std::cos(t * 0.7f) * 3.0f;
             float by = 1.25f + std::sin(t * 2.3f) * 0.25f;
             float flap = std::sin(ctx.timeSec * 16.0f + i) * 0.08f;
             glColor3f(i % 2 ? 0.98f : 0.45f, i % 2 ? 0.72f : 0.85f, i % 2 ? 0.22f : 0.98f);
@@ -1056,13 +1205,13 @@ void drawAmbientCritters(const RenderContext& ctx) {
         }
         glEnable(GL_LIGHTING);
     } else {
-        for (int i = 0; i < 20; ++i) {
+        for (int i = 0; i < 28; ++i) {
             float t = ctx.timeSec * 0.75f + i * 2.1f;
-            float fx = -16.5f + hash2D(i, 3) * 33.0f + std::sin(t) * 1.2f;
-            float fz = -13.5f + hash2D(i, 7) * 29.0f + std::cos(t * 0.8f) * 1.2f;
-            float fy = 0.80f + hash2D(i, 13) * 1.8f + std::sin(t * 1.7f) * 0.35f;
+            float fx = -28.0f + hash2D(i, 3) * 56.0f + std::sin(t) * 1.4f;
+            float fz = -22.0f + hash2D(i, 7) * 48.0f + std::cos(t * 0.8f) * 1.4f;
+            float fy = 0.85f + hash2D(i, 13) * 2.0f + std::sin(t * 1.7f) * 0.35f;
             float pulse = 0.35f + 0.65f * (0.5f + 0.5f * std::sin(ctx.timeSec * 3.1f + i * 1.4f));
-            glowSphere(ctx, fx, fy, fz, 0.036f, 0.95f, 0.92f, 0.42f, 2.8f, 0.36f * pulse);
+            glowSphere(ctx, fx, fy, fz, 0.038f, 0.95f, 0.92f, 0.42f, 2.8f, 0.38f * pulse);
         }
     }
 }
@@ -1152,24 +1301,24 @@ void drawSkyAndBackdrop(const RenderContext& ctx) {
 void drawEnvironmentOpaque(const RenderContext& ctx) {
     const auto& tex = getTextures();
 
-    box(ctx, 0.0f, -0.35f, 0.0f, 200.0f, 0.30f, 200.0f,
+    box(ctx, 0.0f, -0.35f, 0.0f, 280.0f, 0.30f, 280.0f,
         ctx.isNight() ? 0.05f : 0.15f,
         ctx.isNight() ? 0.11f : 0.29f,
         ctx.isNight() ? 0.06f : 0.14f, 10.0f);
     drawDistantHills(ctx);
 
-    // Manicured estate lawn (44m x 36m, top at y = 0.0)
-    texturedBox(ctx, tex.grass, 0.16f, 0.0f, -0.15f, 1.5f, 44.0f, 0.30f, 36.0f,
+    // Manicured estate lawn (76m x 60m, top at y = 0.0)
+    texturedBox(ctx, tex.grass, 0.14f, 0.0f, -0.15f, 2.0f, 76.0f, 0.30f, 60.0f,
                 0.22f, 0.49f, 0.20f, 14.0f);
 
-    // Grand travertine motor court & driveway (top at y = 0.03)
-    texturedBox(ctx, tex.paving, 0.26f, 7.6f, 0.015f, 12.2f, 22.8f, 0.03f, 13.4f,
+    // Grand travertine motor court & sweeping boulevard driveway (top at y = 0.03)
+    texturedBox(ctx, tex.paving, 0.24f, 11.4f, 0.015f, 16.0f, 33.0f, 0.03f, 21.0f,
                 0.70f, 0.67f, 0.60f, 38.0f);
-    texturedBox(ctx, tex.paving, 0.26f, 10.9f, 0.015f, 22.0f, 7.2f, 0.03f, 7.0f,
+    texturedBox(ctx, tex.paving, 0.24f, 12.0f, 0.015f, 31.0f, 9.6f, 0.03f, 12.0f,
                 0.66f, 0.63f, 0.56f, 34.0f);
 
     // Grand arrival landing
-    texturedBox(ctx, tex.limestone, 0.5f, 0.35f, 0.04f, 6.8f, 9.2f, 0.08f, 3.4f,
+    texturedBox(ctx, tex.limestone, 0.5f, 0.35f, 0.04f, 7.0f, 10.8f, 0.08f, 3.8f,
                 0.78f, 0.76f, 0.70f, 36.0f);
     drawTwinReflectingPondsAndBridge(ctx);
 
@@ -1177,6 +1326,7 @@ void drawEnvironmentOpaque(const RenderContext& ctx) {
     drawMotorCourtFountain(ctx);
     drawPoolOpaqueAndWaterfall(ctx);
     drawKoiPondOpaque(ctx);
+    drawTennisCourtAndGazebo(ctx);
     drawSunDeckAndCabana(ctx);
     drawTreesAndShrubs(ctx);
     drawGardenAccents(ctx);
@@ -1187,6 +1337,7 @@ void drawEnvironmentShadowCasters(const RenderContext& ctx) {
     drawMotorCourtFountain(ctx);
     drawPoolOpaqueAndWaterfall(ctx);
     drawKoiPondOpaque(ctx);
+    drawTennisCourtAndGazebo(ctx);
     drawSunDeckAndCabana(ctx);
     drawTreesAndShrubs(ctx);
 }
