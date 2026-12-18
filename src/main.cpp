@@ -24,6 +24,7 @@ int windowWidth = kInitialWindowWidth;
 int windowHeight = kInitialWindowHeight;
 bool perspectiveProjection = true;
 bool lightingEnabled = true;
+bool cutawayMode = false;
 DragMode dragMode = DragMode::None;
 int lastMouseX = 0;
 int lastMouseY = 0;
@@ -68,7 +69,7 @@ void drawHud() {
     glBlendFunc(GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA);
 
     const float left = 18.0F;
-    const float right = 530.0F;
+    const float right = 690.0F;
     const float bottom = static_cast<float>(windowHeight) - 140.0F;
     const float top = static_cast<float>(windowHeight) - 18.0F;
 
@@ -89,7 +90,7 @@ void drawHud() {
              "Left drag: orbit    Right drag: pan    Wheel: zoom",
              GLUT_BITMAP_HELVETICA_12);
     drawText(34.0F, static_cast<float>(windowHeight) - 94.0F,
-             "P: projection    L: lighting    +/-: zoom    R: reset",
+             "I: interior view    P: projection    L: lighting    +/-: zoom    R: reset",
              GLUT_BITMAP_HELVETICA_12);
 
     glColor3f(0.95F, 0.78F, 0.42F);
@@ -97,6 +98,7 @@ void drawHud() {
              std::string("Projection: ") +
                  (perspectiveProjection ? "Perspective" : "Orthographic") +
                  "    |    Lighting: " + (lightingEnabled ? "On" : "Off") +
+                 "    |    Interior View: " + (cutawayMode ? "ON" : "OFF") +
                  "    |    Q / Esc: quit",
              GLUT_BITMAP_HELVETICA_12);
 
@@ -177,11 +179,19 @@ void keyboard(unsigned char key, int, int) {
             lightingEnabled = !lightingEnabled;
             break;
 
+        case 'i':
+        case 'I':
+            cutawayMode = !cutawayMode;
+            house::setCutawayMode(cutawayMode);
+            break;
+
         case 'r':
         case 'R':
             camera.reset();
             perspectiveProjection = true;
             lightingEnabled = true;
+            cutawayMode = false;
+            house::setCutawayMode(false);
             break;
 
         case '+':
