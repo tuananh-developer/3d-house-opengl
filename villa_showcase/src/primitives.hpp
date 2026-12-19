@@ -51,4 +51,8 @@ void line3(const RenderContext& ctx, const V3& a, const V3& b, float width,
 void archRing(const RenderContext& ctx, float cx, float baseY, float springY, float z,
               float innerR, float outerR, float r, float g, float b, float depth = 0.34f);
 
+void drawLightBeamCone(const RenderContext& ctx, float x, float y, float z,
+                       float bottomRadius, float topRadius, float height,
+                       float r, float g, float b, float alpha);
+
 }  // namespace aurelia
