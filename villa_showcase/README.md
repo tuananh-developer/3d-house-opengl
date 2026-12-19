@@ -2,6 +2,10 @@
 
 A standalone C++ / OpenGL architectural visualization of a ~64m-wide 4-tier billionaire estate spanning a `76m × 60m` landscaped compound. The mansion, visible multi-floor interiors, penthouse sky terrace, belvedere observatory crown, private helipad & VIP lounge, 3-car supercar gallery, east tennis clubhouse, west wellness spa pavilion, olympic infinity pool resort, koi courtyard, marble gazebo, championship tennis court, and procedural textures are generated entirely in C++ / OpenGL with no external image or model assets.
 
+## Source layout
+
+All C++ source files in this repository are kept under the single top-level `src/` directory. AURELIA's implementation is in `src/villa_showcase/`; this folder contains only the standalone CMake configuration and this README.
+
 ## Visual & architectural highlights
 
 - **Monumental Compound-Scale Architecture (~64m Wingspan)**:
@@ -15,6 +19,8 @@ A standalone C++ / OpenGL architectural visualization of a ~64m-wide 4-tier bill
 - **Silky Damped Camera (`1`–`9`, `C`)**: Nine curated viewpoints covering the grand compound, infinity resort, porte-cochere, 3-car helipad wing, aerial overview, rear tennis court & gazebo, living salon, koi courtyard, and west spa wings, plus a hands-free cinematic drone tour.
 
 ## Build & Run
+
+Run these commands from the repository root:
 
 ```bash
 cmake -S villa_showcase -B build-villa -DCMAKE_BUILD_TYPE=Release
