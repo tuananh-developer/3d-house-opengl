@@ -13,7 +13,6 @@ find_package(GLUT REQUIRED)
 # Team 3D house application.
 add_executable(3d-house-opengl
     src/main.cpp
-    src/camera.cpp
     src/environment.cpp
     src/house.cpp
     src/render_utils.cpp
@@ -56,7 +55,6 @@ endif()
 if(BUILD_TESTING)
     add_executable(camera-tests
         tests/camera_test.cpp
-        src/camera.cpp
     )
 
     target_include_directories(camera-tests PRIVATE include)

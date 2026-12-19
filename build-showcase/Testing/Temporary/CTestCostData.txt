@@ -1,2 +1,0 @@
-camera-behavior 1 0.00322074
----
