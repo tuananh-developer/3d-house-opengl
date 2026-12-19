@@ -1,4 +1,4 @@
-name: Build OpenGL House
+name: AURELIA build
 
 on:
   push:
@@ -6,18 +6,20 @@ on:
   pull_request:
     branches: [main]
 
+permissions:
+  contents: read
+
 jobs:
-  build-linux:
+  build:
+    name: build
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - name: Install dependencies
+      - name: Install OpenGL dependencies
         run: |
           sudo apt-get update
           sudo apt-get install -y build-essential cmake freeglut3-dev libglu1-mesa-dev libgl1-mesa-dev
       - name: Configure
         run: cmake -S . -B build -DCMAKE_BUILD_TYPE=Release
-      - name: Build
-        run: cmake --build build --parallel 2
-      - name: Test
-        run: ctest --test-dir build --output-on-failure
+      - name: Build AURELIA
+        run: cmake --build build --target luxury-villa --parallel 2

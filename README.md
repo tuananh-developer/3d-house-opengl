@@ -1,50 +1,10 @@
-# 3D House OpenGL
+# AURELIA — Luxury Villa OpenGL Showcase
 
-A C++17 / OpenGL repository containing the team's 3D house project and the standalone AURELIA luxury-villa showcase. Both executables share one top-level CMake configuration and one source root, while keeping their rendering modules separate.
+A C++17 / OpenGL architectural visualization of a grand private estate. The scene includes a multi-tier limestone residence with detailed interiors, a landscaped compound, infinity pool, koi courtyard, supercar pavilion, helipad, wellness spa, gazebo and tennis court.
 
-## Projects
+The project is implemented procedurally in C++ and OpenGL; it does not require external 3D models or image assets.
 
-### 1. Team 3D House
-
-A procedural house scene with walls, gable roof, chimney, door, windows, porch, environment, camera controls and a screen-space HUD.
-
-Build and run:
-
-```bash
-cmake -S . -B build -DCMAKE_BUILD_TYPE=Release
-cmake --build build --target 3d-house-opengl --parallel
-ctest --test-dir build --output-on-failure
-./build/3d-house-opengl
-```
-
-### 2. AURELIA luxury-villa showcase
-
-A standalone OpenGL architectural visualization with a multi-storey estate, detailed interiors, landscaped grounds, infinity pool, koi courtyard, supercar pavilion and cinematic camera tour.
-
-Build and run from the repository root:
-
-```bash
-cmake -S . -B build-villa -DCMAKE_BUILD_TYPE=Release
-cmake --build build-villa --target luxury-villa --parallel
-./build-villa/luxury-villa
-```
-
-See [AURELIA showcase documentation](docs/aurelia-showcase.md) for architectural highlights and controls.
-
-## Tech stack
-
-| Area | Choice |
-|---|---|
-| Language | C++17 |
-| Rendering API | OpenGL compatibility profile |
-| Window and input | FreeGLUT |
-| Utility library | GLU |
-| Build system | CMake 3.16+ |
-| CI | GitHub Actions |
-
-> Both applications intentionally use the OpenGL fixed-function pipeline. They do not target the modern OpenGL core profile.
-
-## Dependencies
+## Build and run
 
 ### Fedora
 
@@ -59,6 +19,57 @@ sudo apt update
 sudo apt install build-essential cmake freeglut3-dev libglu1-mesa-dev libgl1-mesa-dev
 ```
 
+From the repository root:
+
+```bash
+cmake -S . -B build -DCMAKE_BUILD_TYPE=Release
+cmake --build build --target luxury-villa --parallel
+./build/luxury-villa
+```
+
+To rebuild after source changes:
+
+```bash
+cmake --build build --target luxury-villa --parallel
+```
+
+To start with a clean build:
+
+```bash
+rm -rf build
+cmake -S . -B build -DCMAKE_BUILD_TYPE=Release
+cmake --build build --target luxury-villa --parallel
+```
+
+## Features
+
+- Four-tier luxury estate with visible multi-floor interiors.
+- Penthouse terrace and belvedere sky-observatory.
+- Three-car supercar gallery, rooftop helipad and VIP lounge.
+- Infinity pool resort, waterfall, cabanas and fire bowls.
+- Japanese koi courtyard with animated water and fish.
+- Tennis clubhouse and championship court.
+- Three lighting and atmosphere modes: daylight, sunset and starlit evening.
+- Nine camera presets and a cinematic drone tour.
+- Procedural textures, animated elements and projected ground shadows.
+
+## Controls
+
+| Input | Action |
+|---|---|
+| Left mouse drag | Orbit around the estate |
+| Right / Middle drag or Arrow keys | Pan camera target |
+| Mouse wheel | Zoom in / out |
+| `1` – `9` | Camera presets |
+| `C` | Toggle cinematic drone tour |
+| `D` | Cycle daylight, sunset and evening |
+| `Space` | Pause / resume animations |
+| `T` | Toggle procedural textures |
+| `H` | Toggle HUD |
+| `V` | Toggle wireframe |
+| `R` | Reset camera |
+| `Esc` or `Q` | Quit |
+
 ## Repository layout
 
 ```text
@@ -68,47 +79,34 @@ sudo apt install build-essential cmake freeglut3-dev libglu1-mesa-dev libgl1-mes
 ├── docs/
 │   ├── architecture.md
 │   ├── aurelia-showcase.md
-│   └── ...
-├── include/house/                 # Team-house public interfaces
+│   ├── branch-protection.md
+│   └── development.md
 ├── src/
-│   ├── camera.cpp
-│   ├── environment.cpp
-│   ├── house.cpp
 │   ├── main.cpp
-│   ├── render_utils.cpp
-│   └── villa_showcase/            # AURELIA implementation
-│       ├── main.cpp
-│       ├── math_types.hpp
-│       ├── primitives.cpp
-│       ├── primitives.hpp
-│       ├── scene_env.cpp
-│       ├── scene_env.hpp
-│       ├── scene_villa.cpp
-│       ├── scene_villa.hpp
-│       ├── textures.cpp
-│       └── textures.hpp
-├── tests/
+│   ├── math_types.hpp
+│   ├── primitives.cpp
+│   ├── primitives.hpp
+│   ├── scene_env.cpp
+│   ├── scene_env.hpp
+│   ├── scene_villa.cpp
+│   ├── scene_villa.hpp
+│   ├── textures.cpp
+│   └── textures.hpp
 ├── CMakeLists.txt
+├── CONTRIBUTING.md
 └── README.md
 ```
 
-There is exactly one top-level `src/` directory. Both applications are declared as independent executable targets in the root `CMakeLists.txt`; AURELIA no longer needs its own project directory or duplicate CMake configuration.
+## Technical stack
 
-## Documentation
+- C++17
+- OpenGL compatibility profile
+- FreeGLUT and GLU
+- CMake 3.16+
+- GitHub Actions for Linux build verification
 
-- [Architecture](docs/architecture.md) — modules, render flow and coordinate conventions.
-- [AURELIA showcase](docs/aurelia-showcase.md) — estate features, camera presets and controls.
-- [Development setup](docs/development.md) — prerequisites, build commands and troubleshooting.
-- [Roles and permissions](docs/roles-and-permissions.md) — team responsibilities and repository access model.
-- [Team workflow](docs/team-workflow.md) — branch strategy, pull requests and reviews.
-- [Branch protection](docs/branch-protection.md) — GitHub settings to protect main.
-- [Roadmap](docs/roadmap.md) — current scope and technical priorities.
-- [Contributing](CONTRIBUTING.md) — development and pull request standards.
+See [docs/architecture.md](docs/architecture.md) for module responsibilities and render flow, [docs/development.md](docs/development.md) for setup and troubleshooting, and [docs/aurelia-showcase.md](docs/aurelia-showcase.md) for the architectural feature overview.
 
 ## Contribution policy
 
-**All changes must be merged through pull requests.** Direct pushes to `main` are not part of the team workflow. The repository's branch protection must also be enabled in GitHub Settings to enforce this server-side.
-
-## License
-
-MIT. See [LICENSE](LICENSE).
+All changes are submitted through pull requests targeting `main`. See [CONTRIBUTING.md](CONTRIBUTING.md).

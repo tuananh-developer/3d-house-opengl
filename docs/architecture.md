@@ -1,70 +1,52 @@
-# Architecture
+# AURELIA architecture
 
 ## Overview
 
-The application is a single-window OpenGL scene. FreeGLUT owns the event loop and forwards display, resize, keyboard and mouse events to callbacks in src/main.cpp. The scene is drawn using the OpenGL compatibility profile.
+AURELIA is a single-window C++17 application using FreeGLUT and the OpenGL compatibility profile. The entry point and render orchestration live in `src/main.cpp`; scene geometry is separated into reusable primitives, environment, villa and texture modules.
 
-The code is separated by responsibility:
+## Module responsibilities
 
 | Module | Responsibility |
 |---|---|
-| main.cpp | Application entry point, window, callbacks, scene orchestration, projection, lighting and HUD |
-| camera.cpp | Orbit/pan camera state, zoom limits and view matrix |
-| house.cpp | House geometry: foundation, walls, roof, doors, windows, porch and chimney |
-| environment.cpp | Ground, path, flower beds, trees and fence |
-| render_utils.cpp | Reusable box geometry and material setup |
-| include/house/*.hpp | Public interfaces shared between modules |
+| `main.cpp` | Window creation, FreeGLUT callbacks, camera state and presets, lighting modes, animation updates, projected shadows, HUD and render orchestration |
+| `math_types.hpp` | Shared `V3` and `RenderContext` types, lighting-mode enum, interpolation and procedural 2D noise helpers |
+| `primitives.cpp/.hpp` | Reusable OpenGL geometry and material helpers: boxes, quads, triangles, cylinders, rings, spheres, arches and light beams |
+| `scene_env.cpp/.hpp` | Sky and backdrop, landscape, compound environment, opaque geometry, transparent effects and environment shadow casters |
+| `scene_villa.cpp/.hpp` | Main residence, interior spaces, architectural wings and villa shadow/transparent passes |
+| `textures.cpp/.hpp` | Procedural texture creation and texture initialization used by the scene |
+
+All scene code is contained in the `aurelia` namespace where shared types and rendering helpers are exposed.
 
 ## Frame lifecycle
 
-1. FreeGLUT calls display().
-2. Color and depth buffers are cleared.
-3. Projection matrix is configured from the current window aspect ratio and projection mode.
-4. Model-view matrix is reset and the camera applies gluLookAt.
-5. The world-space light position is submitted after the view transform is active.
-6. Environment and house modules draw their geometry.
-7. The HUD is rendered in screen-space coordinates while isolating temporary OpenGL state.
-8. glutSwapBuffers() presents the completed frame.
+1. FreeGLUT dispatches input, resize, idle and display callbacks.
+2. `updateIdle()` advances animation time and smoothly interpolates the camera toward its target. When the cinematic tour is enabled, it updates the tour camera path.
+3. `display()` selects the clear color for the active lighting mode, draws the sky/backdrop, then establishes the camera view with `gluLookAt`.
+4. The lighting setup configures the sun/moon key light, sky fill, warm architectural light and fire-pit accent, plus atmospheric fog.
+5. The opaque environment and villa geometry are drawn.
+6. A stencil-buffered planar shadow pass projects scene shadow casters onto the ground.
+7. Transparent environment and villa effects are drawn, including water, glass, flames and glows.
+8. The HUD is drawn in screen space and `glutSwapBuffers()` presents the completed frame.
 
-## Coordinate conventions
+## Camera and interaction
 
-- World up: positive Y.
-- Horizontal right: positive X.
-- House front facade: negative Z.
-- House origin: approximately the center of its foundation.
-- Ground plane: close to Y = 0.
+The camera is controlled by smoothed yaw, pitch, distance and target values. Mouse dragging orbits or pans; the mouse wheel changes zoom. Arrow keys pan the target, number keys select nine curated camera presets, and `C` toggles the cinematic drone tour. The `R` key restores the default camera state.
 
-Keep these conventions stable. A module should not silently rotate the world or redefine the front direction.
+## Lighting and animation
 
-## Transformations and camera
+The `RenderContext` stores the active lighting mode, elapsed animation time and flags shared by the scene renderers. Pressing `D` cycles daylight, golden-hour sunset and starlit evening. `Space` pauses or resumes time-dependent animation. The scene uses fixed-function lighting, procedural texture mapping, fog, blending and stencil-assisted planar shadows.
 
-The conceptual vertex transform is:
+## Render pipeline
 
-    clipPosition = Projection × View × Model × localPosition
+The renderer intentionally separates the scene into passes:
 
-- Model transform positions an object in world space. The current helpers use glPushMatrix, glTranslatef and glScalef.
-- View transform positions the scene relative to the observer. Camera::apply() computes an orbit position and calls gluLookAt.
-- Projection maps camera-space geometry to clip space. The application switches between gluPerspective and glOrtho.
+- **Opaque pass:** solid environment and villa geometry.
+- **Shadow pass:** projected shadow casters with stencil protection against repeated darkening.
+- **Transparent pass:** water, waterfall, architectural glass, flames and glow effects.
+- **HUD pass:** screen-space controls and cinematic letterbox bars.
 
-The camera stores azimuth, elevation, distance and a target point. Left-button dragging changes azimuth/elevation, while right- or middle-button dragging moves the target in the camera's screen plane. Mouse-wheel and keyboard input change distance exponentially. The distance is clamped, and orthographic projection derives its view extent from the same distance so zoom remains functional in both projection modes. Elevation and target bounds are also clamped to keep the scene usable.
-
-## Rendering details
-
-- Double buffering avoids drawing directly to the visible front buffer.
-- The depth buffer and GL_DEPTH_TEST allow nearer surfaces to occlude farther surfaces.
-- Fixed-function lighting uses ambient, diffuse and specular terms.
-- The light position is specified after the view transform on each frame. OpenGL transforms it into eye coordinates at submission time, so the positional source remains fixed in world space while the camera moves.
-- Materials are set through glMaterial*; GL_NORMALIZE keeps transformed normals normalized after scaling.
-- The HUD temporarily switches to orthographic screen coordinates. It saves and restores the matrix stacks and relevant OpenGL state so its overlay does not leave depth, blending or lighting settings altered for the next frame.
-- Procedural primitives are used instead of external 3D assets.
+Keep transparent effects after opaque geometry and restore OpenGL state after temporary changes.
 
 ## Design boundaries
 
-This project currently targets the OpenGL compatibility pipeline. Keep rendering code consistent with that target unless the team explicitly agrees to a renderer migration. A move to shaders, VAOs and VBOs would be a separate architectural change, not a small refactor.
-
-## Extension points
-
-- Add scene objects in the appropriate module and expose only required functions in scene.hpp.
-- Add camera behavior in Camera, keeping input callbacks thin.
-- Add shared geometry helpers only when at least two modules need them.
-- Keep application state and FreeGLUT callbacks in main.cpp; avoid putting application globals in geometry modules.
+The project currently targets the OpenGL compatibility pipeline. A migration to shaders, VAOs and VBOs would be a separate architectural change requiring its own design and validation plan.
