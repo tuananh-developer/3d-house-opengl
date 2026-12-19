@@ -2,10 +2,12 @@ name: Villa showcase build
 on:
   push:
     paths:
+      - 'src/villa_showcase/**'
       - 'villa_showcase/**'
       - '.github/workflows/villa-showcase.yml'
   pull_request:
     paths:
+      - 'src/villa_showcase/**'
       - 'villa_showcase/**'
       - '.github/workflows/villa-showcase.yml'
 jobs:
