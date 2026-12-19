@@ -10,80 +10,81 @@
 
 ## Fedora
 
-    sudo dnf install gcc-c++ cmake freeglut-devel mesa-libGLU-devel
+```bash
+sudo dnf install gcc-c++ cmake freeglut-devel mesa-libGL-devel mesa-libGLU-devel
+```
 
 ## Ubuntu / Debian
 
-    sudo apt update
-    sudo apt install build-essential cmake freeglut3-dev libglu1-mesa-dev
+```bash
+sudo apt update
+sudo apt install build-essential cmake freeglut3-dev libglu1-mesa-dev libgl1-mesa-dev
+```
 
-## Configure, build and test
+## Configure and build
 
-From the repository root:
+Run from the repository root:
 
-    cmake -S . -B build -DCMAKE_BUILD_TYPE=Debug
-    cmake --build build --parallel
-    ctest --test-dir build --output-on-failure
+```bash
+cmake -S . -B build -DCMAKE_BUILD_TYPE=Release
+cmake --build build --target luxury-villa --parallel
+./build/luxury-villa
+```
 
-Run:
+Rebuild after source changes:
 
-    ./build/3d-house-opengl
+```bash
+cmake --build build --target luxury-villa --parallel
+```
 
-For an optimized build, use -DCMAKE_BUILD_TYPE=Release. To rebuild after source changes:
+Start from a clean build directory:
 
-    cmake --build build --parallel
+```bash
+rm -rf build
+cmake -S . -B build -DCMAKE_BUILD_TYPE=Release
+cmake --build build --target luxury-villa --parallel
+```
 
-To start from a clean build directory:
+## Runtime verification
 
-    rm -rf build
-    cmake -S . -B build -DCMAKE_BUILD_TYPE=Debug
-    cmake --build build --parallel
-    ctest --test-dir build --output-on-failure
+The CI workflow checks that CMake configures and compiles the application. It does not launch a graphical window, so perform visual checks in a desktop session.
 
-## Runtime testing
+Verify the following after changing rendering or input code:
 
-The GitHub Actions workflow builds the application and runs the automated camera behavior tests. Interactive checks still need to be performed in a desktop session.
+1. Left-drag orbit, right/middle-drag pan, arrow-key pan and mouse-wheel zoom remain responsive.
+2. Camera presets `1`–`9` frame their intended estate locations.
+3. The cinematic tour (`C`) moves smoothly and can be exited using a preset or manual camera input.
+4. Daylight, sunset and evening modes (`D`) update the sky, lighting and atmosphere.
+5. Animation pause/resume (`Space`), procedural textures (`T`), HUD (`H`) and wireframe (`V`) behave as expected.
+6. Water, glass, fire and glow effects render in the transparent pass without obscuring opaque geometry.
+7. Projected ground shadows remain aligned with the scene and do not visibly flicker.
+8. Resizing the window preserves a usable view and HUD layout.
 
-When changing camera or rendering code, verify:
-
-1. Left-button dragging orbits smoothly and the camera cannot flip over the top or bottom.
-2. Right- and middle-button dragging pans the scene without changing its orientation.
-3. Mouse-wheel and + / - zoom work in both perspective and orthographic modes and remain bounded.
-4. P switches projection modes without breaking the current viewport aspect ratio.
-5. L toggles lighting, and the world-space positional light does not appear to move with the camera.
-6. R restores the default camera, projection and lighting state.
-7. Resizing the window keeps the scene and HUD usable.
-8. The HUD remains readable and does not leave depth, blending or lighting state altered.
-
-When changing geometry, verify at least a front view and an angled view. The CI runner is headless and does not replace these visual checks.
+The CI runner is headless and does not replace these visual checks.
 
 ## Troubleshooting
 
 ### CMake cannot find OpenGL or GLUT
 
-Check that the development packages are installed, not only the runtime libraries. Re-run CMake after installing packages.
+Install the development packages, not only the runtime libraries. Re-run CMake after installing them.
 
 ### The executable cannot open a display
 
-Run it from a graphical desktop session. A headless CI runner can compile the program but cannot provide the normal interactive window without a virtual display setup.
+Launch it from a graphical desktop session. A headless CI runner can compile the program but cannot provide the normal interactive window.
 
-### The scene appears flat or objects overlap incorrectly
+### Transparent objects render incorrectly
 
-Check that depth testing is enabled and that the window was created with a depth buffer. Review the model-view matrix state and ensure every push has a matching pop.
+Check the order of opaque and transparent scene passes, blending state, depth testing and depth writes. Restore any OpenGL state changed temporarily by a rendering helper.
 
 ### A surface looks unexpectedly dark
 
-Check the face normal direction, material values, light position and whether lighting is enabled. Custom geometry should set a normal for each face.
-
-### Geometry disappears after adding a transform
-
-Check matrix mode and matrix-stack balance. Use glPushMatrix / glPopMatrix to isolate per-object transforms.
+Check face-normal direction, material values, active lighting mode and light position. Custom geometry should submit a correct normal for each face.
 
 ## Code conventions
 
-- Use C++17 and keep headers under include/house.
-- Keep module interfaces small and explicit.
-- Use descriptive function and variable names.
-- Use glPushMatrix / glPopMatrix around local object transforms.
-- Preserve the world coordinate convention documented in architecture.md.
+- Use C++17.
+- Keep scene-specific code in the corresponding module under `src/`.
+- Place reusable geometry helpers in `primitives.cpp/.hpp`.
+- Keep shared render state in `RenderContext` and namespace `aurelia`.
+- Isolate matrix and OpenGL state changes with balanced push/pop operations.
 - Do not commit build output, generated binaries or IDE-specific files.

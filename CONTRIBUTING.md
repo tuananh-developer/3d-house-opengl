@@ -1,71 +1,54 @@
-# Contributing
+# Contributing to AURELIA
 
-Thanks for contributing to 3D House OpenGL. The project is intentionally small and modular; keep changes focused and avoid coupling unrelated scene modules.
+Thanks for contributing. Keep changes focused, preserve the existing scene architecture and avoid unnecessary coupling between rendering modules.
 
 ## Main branch policy
 
-**Do not push directly to main. All changes must enter main through a pull request.**
+All changes must enter `main` through a pull request.
 
-1. Create a feature, fix or docs branch from the latest main.
-2. Commit your changes on that branch.
-3. Push the branch to GitHub.
-4. Open a pull request targeting main.
-5. Wait for CI and at least one approval from another team member.
-6. Resolve review comments and merge the pull request.
+1. Create a feature, fix or documentation branch from the latest `main`.
+2. Commit the focused change on that branch.
+3. Push the branch and open a pull request targeting `main`.
+4. Wait for the build workflow and review.
+5. Resolve review comments before merging.
 
-Do not use force-push on main. Do not merge your own pull request without the required review. Repository administrators follow the same process.
-
-> This is the team policy. GitHub must also have a branch protection rule or repository ruleset for main to prevent direct pushes at the server level. Follow [docs/branch-protection.md](docs/branch-protection.md).
+Do not force-push or delete `main`. See [docs/branch-protection.md](docs/branch-protection.md) for the repository policy.
 
 ## Development setup
 
-Install the dependencies for your platform and build the project using [docs/development.md](docs/development.md).
+Install the dependencies for your platform and follow [docs/development.md](docs/development.md).
 
-    cmake -S . -B build -DCMAKE_BUILD_TYPE=Release
-    cmake --build build --parallel
+```bash
+cmake -S . -B build -DCMAKE_BUILD_TYPE=Release
+cmake --build build --target luxury-villa --parallel
+./build/luxury-villa
+```
 
 ## Branch naming
 
-Use one branch per change:
+Use one branch per focused change:
 
-- feature/<short-description>
-- fix/<short-description>
-- docs/<short-description>
-- refactor/<short-description>
-
-Examples:
-
-- feature/kiet-house-model
-- feature/huy-environment
-- feature/camera-improvements
+- `feature/<short-description>`
+- `fix/<short-description>`
+- `docs/<short-description>`
+- `refactor/<short-description>`
 
 ## Commit messages
 
-Use a concise conventional format:
+Use concise conventional commit messages:
 
-- feat: add roof details
-- fix: clamp camera zoom
-- docs: clarify build instructions
-- refactor: extract window geometry
+- `feat: add estate scene details`
+- `fix: correct camera preset transition`
+- `docs: clarify build instructions`
+- `refactor: extract reusable geometry`
 
 ## Pull request checklist
 
 - [ ] The change has a clear, focused scope.
-- [ ] The project configures and builds successfully.
-- [ ] Visible rendering changes have screenshots.
-- [ ] Shared headers and coordinate conventions remain compatible.
-- [ ] Documentation is updated when behavior or setup changes.
-- [ ] At least one other team member has reviewed the change.
-- [ ] CI checks have passed.
+- [ ] CMake configures and the `luxury-villa` target builds.
+- [ ] Interactive rendering has been checked when visual behavior changes.
+- [ ] OpenGL state and shared scene interfaces remain consistent.
+- [ ] Documentation is updated when setup or behavior changes.
+- [ ] CI has passed.
 
-Describe what changed, why it changed, how it was tested, and whether another module needs to be updated.
-
-## Module ownership
-
-- House geometry belongs in src/house.cpp.
-- Environment geometry belongs in src/environment.cpp.
-- Camera behavior belongs in src/camera.cpp and include/house/camera.hpp.
-- Window callbacks, global scene state and rendering orchestration belong in src/main.cpp.
-- Coordinate shared API changes before editing include/house/scene.hpp.
-
-See [docs/roles-and-permissions.md](docs/roles-and-permissions.md) for responsibility boundaries and [docs/team-workflow.md](docs/team-workflow.md) for the collaboration process.
+Describe what changed, why it changed and how it was tested. Include screenshots for meaningful visual changes.

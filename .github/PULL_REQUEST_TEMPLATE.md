@@ -2,21 +2,22 @@
 Mô tả thay đổi và lý do.
 
 ## Phạm vi
-- [ ] House model
-- [ ] Environment
-- [ ] Camera / projection / lighting
-- [ ] Build / docs
+- [ ] Villa architecture / interiors
+- [ ] Environment / landscape
+- [ ] Camera / lighting / animation
+- [ ] Geometry / textures
+- [ ] Build / documentation
 - [ ] Bug fix
 
 ## Kiểm thử
 - [ ] CMake configure
 - [ ] Build Release
-- [ ] Chạy và quan sát phần render (nếu liên quan)
+- [ ] Chạy ứng dụng và quan sát render (nếu thay đổi ảnh hưởng hình ảnh)
 
 Log / kết quả:
- 
+
 ## Screenshot
-Đính kèm ảnh trước/sau nếu thay đổi hình ảnh.
+Đính kèm ảnh trước/sau nếu có thay đổi trực quan.
 
 ## Lưu ý tích hợp
-API, tọa độ hoặc module nào bị ảnh hưởng?
+OpenGL state, shared types hoặc render pass nào bị ảnh hưởng?

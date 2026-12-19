@@ -4,14 +4,14 @@ A standalone C++ / OpenGL architectural visualization of a ~64m-wide 4-tier esta
 
 ## Source and build layout
 
-AURELIA's implementation lives in `src/villa_showcase/`, beneath the repository's single top-level `src/` directory. Its `luxury-villa` executable is declared in the root `CMakeLists.txt`, alongside the team's `3d-house-opengl` target. Dependencies and compiler settings are shared; the two applications remain separate executables.
+AURELIA is the only application in this repository. Its implementation lives directly under the single top-level `src/` directory, and the root `CMakeLists.txt` defines the `luxury-villa` executable.
 
 Build and run from the repository root:
 
 ```bash
-cmake -S . -B build-villa -DCMAKE_BUILD_TYPE=Release
-cmake --build build-villa --target luxury-villa --parallel
-./build-villa/luxury-villa
+cmake -S . -B build -DCMAKE_BUILD_TYPE=Release
+cmake --build build --target luxury-villa --parallel
+./build/luxury-villa
 ```
 
 ## Visual and architectural highlights
