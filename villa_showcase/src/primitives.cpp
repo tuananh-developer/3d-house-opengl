@@ -11,8 +11,14 @@ void setMaterial(const RenderContext& ctx, float r, float g, float b, float shin
     if (ctx.shadowPass) return;
     GLfloat ambient[] = {r * 0.32f, g * 0.32f, b * 0.32f, alpha};
     GLfloat diffuse[] = {r, g, b, alpha};
-    float specStrength = std::clamp(shine / 140.0f, 0.14f, 0.65f);
-    GLfloat specular[] = {specStrength, specStrength, specStrength, alpha};
+    float specStrength = std::clamp(shine / 135.0f, 0.14f, 0.72f);
+    float tint = std::clamp((shine - 40.0f) / 80.0f, 0.0f, 0.45f);
+    GLfloat specular[] = {
+        lerp(specStrength, specStrength * std::max(0.35f, r), tint),
+        lerp(specStrength, specStrength * std::max(0.35f, g), tint),
+        lerp(specStrength, specStrength * std::max(0.35f, b), tint),
+        alpha
+    };
     GLfloat emission[] = {er, eg, eb, alpha};
     glMaterialfv(GL_FRONT_AND_BACK, GL_AMBIENT, ambient);
     glMaterialfv(GL_FRONT_AND_BACK, GL_DIFFUSE, diffuse);
@@ -235,6 +241,32 @@ void archRing(const RenderContext& ctx, float cx, float baseY, float springY, fl
     }
     box(ctx, cx - innerR - 0.18f, (baseY + springY) * 0.5f, z, 0.36f, springY - baseY, depth, r, g, b);
     box(ctx, cx + innerR + 0.18f, (baseY + springY) * 0.5f, z, 0.36f, springY - baseY, depth, r, g, b);
+}
+
+void drawLightBeamCone(const RenderContext& ctx, float x, float y, float z,
+                       float bottomRadius, float topRadius, float height,
+                       float r, float g, float b, float alpha) {
+    if (ctx.shadowPass || ctx.wireframe || alpha <= 0.005f) return;
+    const int segs = 20;
+    glDisable(GL_LIGHTING);
+    glEnable(GL_BLEND);
+    glBlendFunc(GL_SRC_ALPHA, GL_ONE);
+    glDepthMask(GL_FALSE);
+
+    glBegin(GL_QUAD_STRIP);
+    for (int i = 0; i <= segs; ++i) {
+        float a = 2.0f * PI * static_cast<float>(i) / segs;
+        float ca = std::cos(a), sa = std::sin(a);
+        glColor4f(r, g, b, alpha);
+        glVertex3f(x + ca * bottomRadius, y, z + sa * bottomRadius);
+        glColor4f(r, g, b, 0.0f);
+        glVertex3f(x + ca * topRadius, y + height, z + sa * topRadius);
+    }
+    glEnd();
+
+    glDepthMask(GL_TRUE);
+    glDisable(GL_BLEND);
+    glEnable(GL_LIGHTING);
 }
 
 }  // namespace aurelia
