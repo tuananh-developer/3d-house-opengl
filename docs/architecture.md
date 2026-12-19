@@ -11,7 +11,7 @@ The code is separated by responsibility:
 | main.cpp | Application entry point, window, callbacks, scene orchestration, projection, lighting and HUD |
 | camera.cpp | Orbit/pan camera state, zoom limits and view matrix |
 | house.cpp | House geometry: foundation, walls, roof, doors, windows, porch and chimney |
-| environment.cpp | Ground, path, flower beds, trees and fence |
+| environment.cpp | Landscaped lawn, arrival path, reflecting pool, fountain, planting beds, path lights, trees and perimeter gate |
 | render_utils.cpp | Reusable box geometry and material setup |
 | include/house/*.hpp | Public interfaces shared between modules |
 
@@ -55,6 +55,8 @@ The camera stores azimuth, elevation, distance and a target point. Left-button d
 - Fixed-function lighting uses ambient, diffuse and specular terms.
 - The light position is specified after the view transform on each frame. OpenGL transforms it into eye coordinates at submission time, so the positional source remains fixed in world space while the camera moves.
 - Materials are set through glMaterial*; GL_NORMALIZE keeps transformed normals normalized after scaling.
+- The default camera opens from the front-right hero angle to frame the entry and garden approach.
+- A warm key light and cool fill light create depth in the blue-hour showcase scene.
 - The HUD temporarily switches to orthographic screen coordinates. It saves and restores the matrix stacks and relevant OpenGL state so its overlay does not leave depth, blending or lighting settings altered for the next frame.
 - Procedural primitives are used instead of external 3D assets.
 
