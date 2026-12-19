@@ -1,6 +1,6 @@
 # 3D House OpenGL
 
-A C++17 / OpenGL repository containing the team's 3D house project and the standalone AURELIA luxury-villa showcase. Both executables share one source root while keeping their rendering modules separate.
+A C++17 / OpenGL repository containing the team's 3D house project and the standalone AURELIA luxury-villa showcase. Both executables share one top-level CMake configuration and one source root, while keeping their rendering modules separate.
 
 ## Projects
 
@@ -12,7 +12,7 @@ Build and run:
 
 ```bash
 cmake -S . -B build -DCMAKE_BUILD_TYPE=Release
-cmake --build build --parallel
+cmake --build build --target 3d-house-opengl --parallel
 ctest --test-dir build --output-on-failure
 ./build/3d-house-opengl
 ```
@@ -21,13 +21,15 @@ ctest --test-dir build --output-on-failure
 
 A standalone OpenGL architectural visualization with a multi-storey estate, detailed interiors, landscaped grounds, infinity pool, koi courtyard, supercar pavilion and cinematic camera tour.
 
-Build and run:
+Build and run from the repository root:
 
 ```bash
-cmake -S villa_showcase -B build-villa -DCMAKE_BUILD_TYPE=Release
-cmake --build build-villa --parallel
+cmake -S . -B build-villa -DCMAKE_BUILD_TYPE=Release
+cmake --build build-villa --target luxury-villa --parallel
 ./build-villa/luxury-villa
 ```
+
+See [AURELIA showcase documentation](docs/aurelia-showcase.md) for architectural highlights and controls.
 
 ## Tech stack
 
@@ -64,6 +66,9 @@ sudo apt install build-essential cmake freeglut3-dev libglu1-mesa-dev libgl1-mes
 ├── .github/
 │   └── workflows/
 ├── docs/
+│   ├── architecture.md
+│   ├── aurelia-showcase.md
+│   └── ...
 ├── include/house/                 # Team-house public interfaces
 ├── src/
 │   ├── camera.cpp
@@ -71,7 +76,7 @@ sudo apt install build-essential cmake freeglut3-dev libglu1-mesa-dev libgl1-mes
 │   ├── house.cpp
 │   ├── main.cpp
 │   ├── render_utils.cpp
-│   └── villa_showcase/            # AURELIA source files
+│   └── villa_showcase/            # AURELIA implementation
 │       ├── main.cpp
 │       ├── math_types.hpp
 │       ├── primitives.cpp
@@ -83,16 +88,16 @@ sudo apt install build-essential cmake freeglut3-dev libglu1-mesa-dev libgl1-mes
 │       ├── textures.cpp
 │       └── textures.hpp
 ├── tests/
-├── villa_showcase/                # AURELIA CMake configuration and README
 ├── CMakeLists.txt
 └── README.md
 ```
 
-There is one top-level `src/` directory. The team-house sources remain directly inside it, while AURELIA sources live in `src/villa_showcase/`. The separate `villa_showcase/CMakeLists.txt` keeps its build target independent.
+There is exactly one top-level `src/` directory. Both applications are declared as independent executable targets in the root `CMakeLists.txt`; AURELIA no longer needs its own project directory or duplicate CMake configuration.
 
 ## Documentation
 
 - [Architecture](docs/architecture.md) — modules, render flow and coordinate conventions.
+- [AURELIA showcase](docs/aurelia-showcase.md) — estate features, camera presets and controls.
 - [Development setup](docs/development.md) — prerequisites, build commands and troubleshooting.
 - [Roles and permissions](docs/roles-and-permissions.md) — team responsibilities and repository access model.
 - [Team workflow](docs/team-workflow.md) — branch strategy, pull requests and reviews.

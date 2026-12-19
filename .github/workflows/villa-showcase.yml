@@ -2,13 +2,13 @@ name: Villa showcase build
 on:
   push:
     paths:
+      - 'CMakeLists.txt'
       - 'src/villa_showcase/**'
-      - 'villa_showcase/**'
       - '.github/workflows/villa-showcase.yml'
   pull_request:
     paths:
+      - 'CMakeLists.txt'
       - 'src/villa_showcase/**'
-      - 'villa_showcase/**'
       - '.github/workflows/villa-showcase.yml'
 jobs:
   build:
@@ -16,8 +16,8 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - name: Install OpenGL dependencies
-        run: sudo apt-get update && sudo apt-get install -y cmake g++ freeglut3-dev libglu1-mesa-dev
-      - name: Configure standalone villa
-        run: cmake -S villa_showcase -B build-villa -DCMAKE_BUILD_TYPE=Release
-      - name: Compile standalone villa
-        run: cmake --build build-villa --parallel
+        run: sudo apt-get update && sudo apt-get install -y cmake g++ freeglut3-dev libglu1-mesa-dev libgl1-mesa-dev
+      - name: Configure repository
+        run: cmake -S . -B build-villa -DCMAKE_BUILD_TYPE=Release
+      - name: Compile AURELIA target
+        run: cmake --build build-villa --target luxury-villa --parallel

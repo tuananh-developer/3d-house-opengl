@@ -10,6 +10,7 @@ include(CTest)
 find_package(OpenGL REQUIRED)
 find_package(GLUT REQUIRED)
 
+# Team 3D house application.
 add_executable(3d-house-opengl
     src/main.cpp
     src/camera.cpp
@@ -26,10 +27,30 @@ target_link_libraries(3d-house-opengl PRIVATE
     GLUT::GLUT
 )
 
+# AURELIA luxury-villa showcase. Kept as a separate executable target,
+# while sharing the repository's top-level CMake configuration and dependencies.
+add_executable(luxury-villa
+    src/villa_showcase/main.cpp
+    src/villa_showcase/textures.cpp
+    src/villa_showcase/primitives.cpp
+    src/villa_showcase/scene_env.cpp
+    src/villa_showcase/scene_villa.cpp
+)
+
+target_include_directories(luxury-villa PRIVATE src/villa_showcase)
+
+target_link_libraries(luxury-villa PRIVATE
+    OpenGL::GL
+    OpenGL::GLU
+    GLUT::GLUT
+)
+
 if(MSVC)
     target_compile_options(3d-house-opengl PRIVATE /W4)
+    target_compile_options(luxury-villa PRIVATE /W4)
 else()
     target_compile_options(3d-house-opengl PRIVATE -Wall -Wextra -Wpedantic)
+    target_compile_options(luxury-villa PRIVATE -Wall -Wextra -Wpedantic)
 endif()
 
 if(BUILD_TESTING)
