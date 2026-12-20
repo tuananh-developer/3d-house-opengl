@@ -52,6 +52,10 @@ cmake --build build --target luxury-villa --parallel
 - Three lighting and atmosphere modes: daylight, sunset and starlit evening.
 - Nine camera presets and a cinematic drone tour.
 - Procedural textures, animated elements and projected ground shadows.
+- Hand-built 4×4 view/projection matrices for the synthetic camera (no gluLookAt/gluPerspective in the camera path).
+- Parametric sphere, torus and tapered-cylinder geometry generated from equations and triangle meshes.
+- A standalone CG algorithms module: 2D homogeneous transforms, Bresenham/midpoint rasterization, Cohen-Sutherland clipping, RGB/CMY/HSV/HSL/CIE XYZ conversion, Bézier curves/patches, ruled/revolution surfaces, back-face tests, Lambert/Phong models and a CPU depth-buffer reference.
+- Automated tests for the mathematics and algorithms above.
 
 ## Controls
 
@@ -103,9 +107,9 @@ cmake --build build --target luxury-villa --parallel
 - OpenGL compatibility profile
 - FreeGLUT and GLU
 - CMake 3.16+
-- GitHub Actions for Linux build verification
+- GitHub Actions for Linux build and graphics-algorithm test verification
 
-See [docs/architecture.md](docs/architecture.md) for module responsibilities and render flow, [docs/development.md](docs/development.md) for setup and troubleshooting, and [docs/aurelia-showcase.md](docs/aurelia-showcase.md) for the architectural feature overview.
+See [docs/cg-concepts.md](docs/cg-concepts.md) for the VKU Computer Graphics topic-to-source map. See [docs/architecture.md](docs/architecture.md) for module responsibilities and render flow, [docs/development.md](docs/development.md) for setup and troubleshooting, and [docs/aurelia-showcase.md](docs/aurelia-showcase.md) for the architectural feature overview.
 
 ## Contribution policy
 

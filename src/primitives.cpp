@@ -1,10 +1,47 @@
 #include "primitives.hpp"
+#include "cg_algorithms.hpp"
 
 #include <GL/glu.h>
 #include <GL/glut.h>
 #include <cmath>
+#include <cstdint>
+#include <map>
+#include <tuple>
 
 namespace aurelia {
+namespace {
+
+void drawIndexedMesh(const cg::Mesh& mesh) {
+    glBegin(GL_TRIANGLES);
+    for (const std::uint32_t index : mesh.indices) {
+        const cg::Vertex& vertex = mesh.vertices[index];
+        glNormal3f(vertex.normal.x, vertex.normal.y, vertex.normal.z);
+        glVertex3f(vertex.position.x, vertex.position.y, vertex.position.z);
+    }
+    glEnd();
+}
+
+const cg::Mesh& unitSphereMesh() {
+    static const cg::Mesh mesh = cg::makeUvSphere(1.0f, 20, 16);
+    return mesh;
+}
+
+const cg::Mesh& torusMesh(float majorRadius, float minorRadius, int sides, int rings) {
+    using Key = std::tuple<int, int, int, int>;
+    static std::map<Key, cg::Mesh> cache;
+    const Key key{
+        static_cast<int>(std::lround(majorRadius * 10000.0f)),
+        static_cast<int>(std::lround(minorRadius * 10000.0f)),
+        sides, rings
+    };
+    auto found = cache.find(key);
+    if (found == cache.end()) {
+        found = cache.emplace(key, cg::makeTorus(majorRadius, minorRadius, rings, sides)).first;
+    }
+    return found->second;
+}
+
+}  // namespace
 
 void setMaterial(const RenderContext& ctx, float r, float g, float b, float shine,
                  float er, float eg, float eb, float alpha) {
@@ -144,17 +181,48 @@ void triangle(const RenderContext& ctx, const V3& a, const V3& b, const V3& c,
 void taperedCylinder(const RenderContext& ctx, float x, float y, float z,
                      float baseRadius, float topRadius, float height,
                      float r, float g, float b, int slices, float shine) {
+    slices = std::max(slices, 3);
     glPushMatrix();
     glTranslatef(x, y, z);
     glRotatef(-90.0f, 1.0f, 0.0f, 0.0f);
     setMaterial(ctx, r, g, b, shine);
-    GLUquadric* q = gluNewQuadric();
-    gluQuadricNormals(q, GLU_SMOOTH);
-    gluCylinder(q, baseRadius, topRadius, height, slices, 2);
-    if (baseRadius > 0.001f) gluDisk(q, 0, baseRadius, slices, 1);
-    glTranslatef(0, 0, height);
-    if (topRadius > 0.001f) gluDisk(q, 0, topRadius, slices, 1);
-    gluDeleteQuadric(q);
+
+    // Parametric side surface: (radius(t) cos(a), radius(t) sin(a), height*t).
+    // The slope term keeps normals correct for tapered columns.
+    const float slope = height > 0.0001f ? (baseRadius - topRadius) / height : 0.0f;
+    glBegin(GL_QUAD_STRIP);
+    for (int i = 0; i <= slices; ++i) {
+        const float angle = 2.0f * PI * static_cast<float>(i) / static_cast<float>(slices);
+        const float c = std::cos(angle), s = std::sin(angle);
+        const cg::Vec3 normal = cg::normalized({c, slope, s});
+        glNormal3f(normal.x, normal.y, normal.z);
+        glVertex3f(baseRadius * c, baseRadius * s, 0.0f);
+        glNormal3f(normal.x, normal.y, normal.z);
+        glVertex3f(topRadius * c, topRadius * s, height);
+    }
+    glEnd();
+
+    // Bottom and top caps are triangle fans with outward-facing normals.
+    if (baseRadius > 0.001f) {
+        glBegin(GL_TRIANGLE_FAN);
+        glNormal3f(0, 0, -1);
+        glVertex3f(0, 0, 0);
+        for (int i = slices; i >= 0; --i) {
+            const float angle = 2.0f * PI * static_cast<float>(i) / static_cast<float>(slices);
+            glVertex3f(baseRadius * std::cos(angle), baseRadius * std::sin(angle), 0.0f);
+        }
+        glEnd();
+    }
+    if (topRadius > 0.001f) {
+        glBegin(GL_TRIANGLE_FAN);
+        glNormal3f(0, 0, 1);
+        glVertex3f(0, 0, height);
+        for (int i = 0; i <= slices; ++i) {
+            const float angle = 2.0f * PI * static_cast<float>(i) / static_cast<float>(slices);
+            glVertex3f(topRadius * std::cos(angle), topRadius * std::sin(angle), height);
+        }
+        glEnd();
+    }
     glPopMatrix();
 }
 
@@ -170,7 +238,8 @@ void torusRing(const RenderContext& ctx, float x, float y, float z,
     glTranslatef(x, y, z);
     glRotatef(90.0f, 1.0f, 0.0f, 0.0f);
     setMaterial(ctx, r, g, b, shine);
-    glutSolidTorus(innerRadius, outerRadius, sides, rings);
+    // A torus is a surface of revolution: major ring angle u, tube angle v.
+    drawIndexedMesh(torusMesh(outerRadius, innerRadius, sides, rings));
     glPopMatrix();
 }
 
@@ -180,7 +249,8 @@ void sphere(const RenderContext& ctx, float x, float y, float z, float sx, float
     glTranslatef(x, y, z);
     glScalef(sx, sy, sz);
     setMaterial(ctx, r, g, b, shine);
-    glutSolidSphere(1.0, 20, 16);
+    // Reuse a unit UV sphere generated from spherical parametric equations.
+    drawIndexedMesh(unitSphereMesh());
     glPopMatrix();
 }
 

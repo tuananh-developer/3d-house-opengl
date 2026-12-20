@@ -8,6 +8,9 @@ set(CMAKE_CXX_EXTENSIONS OFF)
 find_package(OpenGL REQUIRED)
 find_package(GLUT REQUIRED)
 
+add_library(cg_algorithms src/cg_algorithms.cpp)
+target_include_directories(cg_algorithms PUBLIC src)
+
 add_executable(luxury-villa
     src/main.cpp
     src/textures.cpp
@@ -17,6 +20,7 @@ add_executable(luxury-villa
 )
 
 target_include_directories(luxury-villa PRIVATE src)
+target_link_libraries(luxury-villa PRIVATE cg_algorithms)
 
 target_link_libraries(luxury-villa PRIVATE
     OpenGL::GL
@@ -28,4 +32,12 @@ if(MSVC)
     target_compile_options(luxury-villa PRIVATE /W4)
 else()
     target_compile_options(luxury-villa PRIVATE -Wall -Wextra -Wpedantic)
+endif()
+
+
+include(CTest)
+if(BUILD_TESTING)
+    add_executable(graphics-algorithms-tests tests/graphics_algorithms_tests.cpp)
+    target_link_libraries(graphics-algorithms-tests PRIVATE cg_algorithms)
+    add_test(NAME graphics-algorithms COMMAND graphics-algorithms-tests)
 endif()

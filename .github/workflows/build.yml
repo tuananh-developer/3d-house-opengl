@@ -23,3 +23,8 @@ jobs:
         run: cmake -S . -B build -DCMAKE_BUILD_TYPE=Release
       - name: Build AURELIA
         run: cmake --build build --target luxury-villa --parallel 2
+
+      - name: Build graphics algorithm tests
+        run: cmake --build build --target graphics-algorithms-tests --parallel 2
+      - name: Run graphics algorithm tests
+        run: ctest --test-dir build --output-on-failure
