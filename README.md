@@ -83,9 +83,13 @@ cmake --build build --target luxury-villa --parallel
 ├── docs/
 │   ├── architecture.md
 │   ├── aurelia-showcase.md
+│   ├── cg-concepts.md
 │   ├── branch-protection.md
 │   └── development.md
 ├── src/
+│   ├── cg_algorithms.cpp
+│   ├── cg_algorithms.hpp
+│   ├── cg_math.hpp
 │   ├── main.cpp
 │   ├── math_types.hpp
 │   ├── primitives.cpp
@@ -96,6 +100,8 @@ cmake --build build --target luxury-villa --parallel
 │   ├── scene_villa.hpp
 │   ├── textures.cpp
 │   └── textures.hpp
+├── tests/
+│   └── graphics_algorithms_tests.cpp
 ├── CMakeLists.txt
 ├── CONTRIBUTING.md
 └── README.md

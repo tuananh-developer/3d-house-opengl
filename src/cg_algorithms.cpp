@@ -73,7 +73,11 @@ Mesh buildSurfaceGrid(Surface&& surface, int stepsU, int stepsV, bool reverseNor
             const std::uint32_t b = a + rowStride;
             const std::uint32_t c = b + 1;
             const std::uint32_t d = a + 1;
-            mesh.indices.insert(mesh.indices.end(), {a, b, c, a, c, d});
+            if (reverseNormal) {
+                mesh.indices.insert(mesh.indices.end(), {a, d, c, a, c, b});
+            } else {
+                mesh.indices.insert(mesh.indices.end(), {a, b, c, a, c, d});
+            }
         }
     }
     return mesh;
@@ -376,7 +380,7 @@ Mesh makeUvSphere(float radius, int slices, int stacks) {
     radius = std::abs(radius);
     slices = std::max(slices, 3);
     stacks = std::max(stacks, 2);
-    return buildSurfaceGrid([radius](float u, float v) {
+    Mesh mesh = buildSurfaceGrid([radius](float u, float v) {
         const float longitude = 2.0f * 3.14159265358979323846f * u;
         const float latitude = -0.5f * 3.14159265358979323846f +
                                3.14159265358979323846f * v;
@@ -384,6 +388,15 @@ Mesh makeUvSphere(float radius, int slices, int stacks) {
         return Vec3{ring * std::cos(longitude), radius * std::sin(latitude),
                     ring * std::sin(longitude)};
     }, stacks, slices, false);
+    // The longitude tangent collapses at the poles; provide stable pole normals.
+    for (int j = 0; j <= slices; ++j) {
+        mesh.vertices[static_cast<std::size_t>(j)].normal = {0.0f, -1.0f, 0.0f};
+        const std::size_t northPole = static_cast<std::size_t>(stacks) *
+                                      static_cast<std::size_t>(slices + 1) +
+                                      static_cast<std::size_t>(j);
+        mesh.vertices[northPole].normal = {0.0f, 1.0f, 0.0f};
+    }
+    return mesh;
 }
 
 Mesh makeTorus(float majorRadius, float minorRadius, int majorSegments, int minorSegments) {
