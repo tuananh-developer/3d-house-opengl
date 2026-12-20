@@ -1,4 +1,5 @@
 #include "math_types.hpp"
+#include "cg_math.hpp"
 #include "scene_env.hpp"
 #include "scene_villa.hpp"
 #include "textures.hpp"
@@ -360,7 +361,11 @@ void display() {
     const float cx = targetX + camDist * std::cos(pi) * std::sin(ya);
     const float cy = targetY + camDist * std::sin(pi);
     const float cz = targetZ + camDist * std::cos(pi) * std::cos(ya);
-    gluLookAt(cx, cy, cz, targetX, targetY, targetZ, 0.0f, 1.0f, 0.0f);
+    // Synthetic camera: construct the view matrix from eye/target/up vectors.
+    // glLoadMatrixf consumes the column-major matrix built in cg_math.hpp.
+    const cg::Mat4 viewMatrix = cg::Mat4::lookAt(
+        {cx, cy, cz}, {targetX, targetY, targetZ}, {0.0f, 1.0f, 0.0f});
+    glLoadMatrixf(viewMatrix.data());
 
     const SunConfig sun = getSunConfig(gCtx.mode, gCtx.timeSec);
     setupLighting(sun);
@@ -396,7 +401,11 @@ void reshape(int w, int h) {
     glViewport(0, 0, windowW, windowH);
     glMatrixMode(GL_PROJECTION);
     glLoadIdentity();
-    gluPerspective(45.0, static_cast<double>(windowW) / windowH, 0.1, 340.0);
+    // Perspective projection: field of view, aspect ratio, near and far planes.
+    const cg::Mat4 projectionMatrix = cg::Mat4::perspective(
+        45.0f * PI / 180.0f, static_cast<float>(windowW) / static_cast<float>(windowH),
+        0.1f, 340.0f);
+    glLoadMatrixf(projectionMatrix.data());
     glMatrixMode(GL_MODELVIEW);
 }
 

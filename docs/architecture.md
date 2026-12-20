@@ -50,3 +50,24 @@ Keep transparent effects after opaque geometry and restore OpenGL state after te
 ## Design boundaries
 
 The project currently targets the OpenGL compatibility pipeline. A migration to shaders, VAOs and VBOs would be a separate architectural change requiring its own design and validation plan.
+
+
+## Computer graphics learning modules
+
+The repository now includes a dependency-free algorithm layer in src/cg_math.hpp,
+src/cg_algorithms.hpp and src/cg_algorithms.cpp. It contains homogeneous 2D/3D
+transforms, camera/projection matrices, viewport mapping, rasterization, line clipping,
+color-space conversion, parametric meshes, Bézier evaluation, back-face classification,
+Lambert/Phong illumination and a CPU reference depth buffer.
+
+The runtime camera path uses the hand-built cg::Mat4::lookAt and
+cg::Mat4::perspective matrices. The sphere, torus and tapered-cylinder primitives
+also generate their geometry from parametric equations. OpenGL still performs GPU
+rasterization, fixed-function material lighting, and the actual depth-buffer test;
+the CPU algorithms are reference implementations and testable coursework examples.
+
+Run the independent algorithm tests with:
+
+    cmake -S . -B build -DCMAKE_BUILD_TYPE=Release
+    cmake --build build --parallel
+    ctest --test-dir build --output-on-failure
